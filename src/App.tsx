@@ -6,7 +6,6 @@ import { registerPushSubscription } from '@/lib/notifications'
 import { checkTauriUpdate, installTauriUpdate } from '@/lib/tauriUpdater'
 import {
   OPERATIONAL_SNAPSHOT_CHANGE_EVENT,
-  pruneStoredOperationalSales,
   readOperationalSnapshot,
 } from '@/lib/offlineOperationalSnapshot'
 import { startAutomaticOperationalSync } from '@/lib/automaticOperationalSync'
@@ -136,8 +135,6 @@ function PageSuspense({ children }: { children: ReactNode }) {
   return <Suspense fallback={<PageLoader />}>{children}</Suspense>
 }
 
-const LOCAL_SALES_RETENTION_MIGRATION_KEY = 'tokobahan.sales-retention-500-v1'
-
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, profile, loading } = useAuthStore()
 
@@ -193,26 +190,6 @@ export default function App() {
   useEffect(() => {
     if (authLoading || !user || !isAdmin) return
     return startAutomaticOperationalSync()
-  }, [authLoading, isAdmin, user])
-
-  useEffect(() => {
-    if (authLoading || !user || !isAdmin) return
-    try {
-      if (window.localStorage.getItem(LOCAL_SALES_RETENTION_MIGRATION_KEY) === '1') return
-    } catch (error) {
-      console.warn('Gagal memeriksa status pembatasan riwayat lokal:', error)
-    }
-
-    const timer = window.setTimeout(() => {
-      void pruneStoredOperationalSales()
-        .then(() => {
-          window.localStorage.setItem(LOCAL_SALES_RETENTION_MIGRATION_KEY, '1')
-        })
-        .catch((error) => {
-          console.error('Gagal membatasi riwayat transaksi lokal:', error)
-        })
-    }, 2000)
-    return () => window.clearTimeout(timer)
   }, [authLoading, isAdmin, user])
 
   useEffect(() => {

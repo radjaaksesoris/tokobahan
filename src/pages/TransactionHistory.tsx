@@ -88,6 +88,19 @@ interface ReturnedSaleItem {
 const PAGE_SIZE = 20
 type PageCursor = { history_at: string; history_key: string } | null
 
+const jakartaDateFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Jakarta',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+function jakartaDateKey(value: string) {
+  const parts = jakartaDateFormatter.formatToParts(new Date(value))
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value
+  return `${get('year')}-${get('month')}-${get('day')}`
+}
+
 function TransactionTableSkeleton() {
   return (
     <div className="overflow-hidden rounded-xl border border-stone-200 bg-surface" role="status" aria-label="Memuat riwayat transaksi">
@@ -170,7 +183,7 @@ export default function TransactionHistory() {
         sale.customer_id ? customerNames.get(sale.customer_id) || null : null
       const saleById = new Map(localSales.map((sale) => [sale.id, sale]))
       const matchesDate = (value: string) =>
-        !date || format(new Date(value), 'yyyy-MM-dd') === date
+        !date || jakartaDateKey(value) === date
       const matchesSearch = (sale: SaleRow, name: string | null, paymentLabel = '') =>
         !term ||
         sale.invoice_no.toLocaleLowerCase().includes(term) ||
