@@ -101,6 +101,19 @@ function jakartaDateKey(value: string) {
   return `${get('year')}-${get('month')}-${get('day')}`
 }
 
+function formatJakartaDate(value: string, pattern: string) {
+  const [year, month, day] = jakartaDateKey(value).split('-').map(Number)
+  const timeParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(value))
+  const hour = Number(timeParts.find((part) => part.type === 'hour')?.value || 0)
+  const minute = Number(timeParts.find((part) => part.type === 'minute')?.value || 0)
+  return format(new Date(year, month - 1, day, hour, minute), pattern, { locale: localeId })
+}
+
 function TransactionTableSkeleton() {
   return (
     <div className="overflow-hidden rounded-xl border border-stone-200 bg-surface" role="status" aria-label="Memuat riwayat transaksi">
@@ -825,8 +838,8 @@ export default function TransactionHistory() {
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-1 py-2.5 text-center text-[11px] text-muted-foreground lg:px-4 lg:text-xs">
-                        <span className="lg:hidden">{format(new Date(sale.history_at || sale.created_at), 'dd MMM yy', { locale: localeId })}</span>
-                        <span className="hidden lg:inline">{format(new Date(sale.history_at || sale.created_at), 'dd MMM yyyy HH:mm', { locale: localeId })}</span>
+                        <span className="lg:hidden">{formatJakartaDate(sale.history_at || sale.created_at, 'dd MMM yy')}</span>
+                        <span className="hidden lg:inline">{formatJakartaDate(sale.history_at || sale.created_at, 'dd MMM yyyy HH:mm')}</span>
                       </td>
                       <td className="hidden whitespace-nowrap px-4 py-2.5 text-center text-xs capitalize lg:table-cell">
                         <span className={`inline-flex w-20 justify-center rounded-full px-2.5 py-1 font-semibold ${
@@ -909,7 +922,7 @@ export default function TransactionHistory() {
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Detail transaksi</p>
                 <CardTitle className="mt-1">{selectedSale.invoice_no}</CardTitle>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {format(new Date(selectedSale.created_at), 'dd MMMM yyyy HH:mm', { locale: localeId })}
+                  {formatJakartaDate(selectedSale.created_at, 'dd MMMM yyyy HH:mm')}
                 </p>
               </div>
               <button type="button" onClick={() => setSelectedSale(null)} aria-label="Tutup detail" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted">
