@@ -388,7 +388,7 @@ export function writeOperationalSnapshot<TSnapshot extends OperationalSnapshot>(
   snapshot: TSnapshot,
 ): Promise<void> {
   const normalizedSnapshot = normalizeSnapshotStockPrecision(
-    pruneOperationalSales(validateOperationalSnapshot(snapshot)),
+    validateOperationalSnapshot(snapshot),
   )
   return withSnapshotStore<void>('readwrite', (store, _setResult, abortWithError) => {
     const lockRequest = store.get(SYNC_LOCK_KEY)
@@ -407,7 +407,7 @@ export function initializeOperationalSnapshotIfMissing<TSnapshot extends Operati
   snapshot: TSnapshot,
 ): Promise<void> {
   const normalizedSnapshot = normalizeSnapshotStockPrecision(
-    pruneOperationalSales(validateOperationalSnapshot(snapshot)),
+    validateOperationalSnapshot(snapshot),
   )
   return withSnapshotStore<void>('readwrite', (store, _setResult, abortWithError) => {
     const lockRequest = store.get(SYNC_LOCK_KEY)
@@ -586,7 +586,7 @@ export function updateOperationalSnapshot<TResult>(
           return
         }
         const normalizedSnapshot = normalizeSnapshotStockPrecision(
-          pruneOperationalSales(validateOperationalSnapshot(next.snapshot)),
+          validateOperationalSnapshot(next.snapshot),
         )
         const snapshot = normalizedSnapshot === storedSnapshot.data
           ? normalizedSnapshot
