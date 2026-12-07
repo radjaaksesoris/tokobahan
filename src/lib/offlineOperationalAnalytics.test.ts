@@ -233,4 +233,21 @@ describe('offline operational analytics', () => {
     })
     expect(analytics.todaySales).toBe(123)
   })
+
+  it('counts customer debt payments using the Jakarta business date', () => {
+    const snapshot = createSnapshot({
+      customer_debt_payments: [
+        { id: 'payment-today', paid_at: '2026-10-01T17:30:00.000Z', amount: 25 },
+        { id: 'payment-previous-day', paid_at: '2026-10-01T16:59:59.000Z', amount: 100 },
+      ],
+    })
+
+    const analytics = getLocalDashboardAnalytics(
+      snapshot,
+      new Date('2026-10-01T17:45:00.000Z'),
+    )
+
+    expect(analytics.todayCustomerDebtPayments).toEqual({ amount: 25, count: 1 })
+    expect(analytics.todaySales).toBe(25)
+  })
 })

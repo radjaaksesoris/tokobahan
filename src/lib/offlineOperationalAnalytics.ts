@@ -1,4 +1,3 @@
-import { startOfDay, endOfDay } from 'date-fns'
 import type { OperationalSnapshot } from '@/lib/offlineOperationalSnapshot'
 import { getStockConversion } from '@/lib/productUnits'
 import { parseProductPrices, type ProductPrice } from '@/types'
@@ -97,6 +96,14 @@ function dateInJakarta(value: unknown) {
   const day = part('day')
   if (!year || !month || !day) throw new Error('Tanggal pada snapshot operasional lokal tidak valid')
   return `${year}-${month}-${day}`
+}
+
+function jakartaDayRange(value: Date) {
+  const start = new Date(`${dateInJakarta(value)}T00:00:00+07:00`)
+  return {
+    start,
+    end: new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1),
+  }
 }
 
 function inRange(value: unknown, start: Date, end: Date) {
@@ -218,8 +225,7 @@ export function getLocalDashboardAnalytics(
   snapshot: OperationalSnapshot,
   now = new Date(),
 ): DashboardAnalytics {
-  const todayStart = startOfDay(now)
-  const todayEnd = endOfDay(now)
+  const { start: todayStart, end: todayEnd } = jakartaDayRange(now)
   const {
     summary: todaySummary,
     paymentTotals: todayPaymentTotals,

@@ -27,7 +27,10 @@ import { id as localeId } from 'date-fns/locale'
 import { toast } from 'sonner'
 import { playLowStockSound, registerPushSubscription, showLowStockNotification } from '@/lib/notifications'
 import { getUnnotifiedProducts } from '@/lib/lowStockNotifications'
-import { readOperationalSnapshot } from '@/lib/offlineOperationalSnapshot'
+import {
+  OPERATIONAL_SNAPSHOT_CHANGE_EVENT,
+  readOperationalSnapshot,
+} from '@/lib/offlineOperationalSnapshot'
 import { getLocalDashboardAnalytics } from '@/lib/offlineOperationalAnalytics'
 import {
   initializeOperationalSnapshot,
@@ -158,7 +161,19 @@ export default function Dashboard() {
   }, [reminderNow, syncReminderVisible])
 
   useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void loadStats()
+    }
+
     void loadStats()
+    window.addEventListener(OPERATIONAL_SNAPSHOT_CHANGE_EVENT, refreshWhenVisible)
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+    return () => {
+      window.removeEventListener(OPERATIONAL_SNAPSHOT_CHANGE_EVENT, refreshWhenVisible)
+      window.removeEventListener('focus', refreshWhenVisible)
+      document.removeEventListener('visibilitychange', refreshWhenVisible)
+    }
   }, [])
 
   async function loadStats() {
