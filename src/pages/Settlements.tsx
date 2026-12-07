@@ -39,6 +39,7 @@ type CustomerDebtReceipt = {
   createdAt: string
   total: number
   payment: number
+  paymentType: 'initial' | 'settlement'
   remainingDebt: number
   items: DebtItem[]
 }
@@ -443,6 +444,7 @@ export default function Settlements() {
             createdAt: paidAt,
             total: debt.total,
             payment: amount,
+            paymentType: 'settlement',
             remainingDebt: Math.max(0, debt.total - debt.paid - amount),
             items: debt.items,
           })
@@ -472,6 +474,7 @@ export default function Settlements() {
       createdAt: latestPayment?.paid_at || debt.createdAt,
       total: debt.total,
       payment: latestPayment?.amount ?? debt.paid,
+      paymentType: latestPayment ? 'settlement' : 'initial',
       remainingDebt: Math.max(0, debt.total - debt.paid),
       items: debt.items,
     })
@@ -817,7 +820,9 @@ function SettlementReceiptPreview({
               <span>Konveksi</span>
             </div>
           </div>
-          <span className="receipt-title">Struk Pembayaran Hutang</span>
+          <span className="receipt-title">
+            {receipt.paymentType === 'settlement' ? 'Struk Pembayaran Hutang' : 'Struk Transaksi Kredit'}
+          </span>
         </header>
         <div className="receipt-rule" />
         <div className="receipt-meta">
@@ -843,7 +848,7 @@ function SettlementReceiptPreview({
           <strong>{formatCurrency(receipt.total)}</strong>
         </div>
         <div className="receipt-summary">
-          <span>Bayar hutang</span>
+          <span>{receipt.paymentType === 'settlement' ? 'Bayar hutang' : 'Dibayar sebagian'}</span>
           <span>{formatCurrency(receipt.payment)}</span>
         </div>
         <div className="receipt-summary receipt-summary-debt">
