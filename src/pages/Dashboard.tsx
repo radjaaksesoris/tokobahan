@@ -581,7 +581,7 @@ export default function Dashboard() {
       <Card className="relative overflow-hidden border-0 bg-surface/95 shadow-[0_12px_32px_rgba(32,42,46,0.06)]">
         <CardHeader className="gap-0 border-b border-ink/15 bg-accent px-5 pb-4 text-ink">
           <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/70">Arus pembayaran</p>
-          <CardTitle className="-mt-1 text-lg leading-tight tracking-tight text-ink">Pembayaran hutang hari ini</CardTitle>
+          <CardTitle className="-mt-1 text-lg leading-tight tracking-tight text-ink">Penerimaan pelanggan hari ini</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-3 p-5">
           <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-4 text-ink">

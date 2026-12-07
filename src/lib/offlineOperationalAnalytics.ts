@@ -234,6 +234,13 @@ export function getLocalDashboardAnalytics(
   } = summarizeSales(snapshot, todayStart, todayEnd)
   const todayCustomerDebtPayments = { amount: 0, count: 0 }
   const todayVendorDebtPayments = { amount: 0, count: 0 }
+  for (const sale of asRows(snapshot, 'sales')) {
+    if (sale.payment_method !== 'credit' || !inRange(sale.created_at, todayStart, todayEnd)) continue
+    const amountPaid = asNumber(sale.amount_paid)
+    if (amountPaid <= 0) continue
+    todayCustomerDebtPayments.amount += amountPaid
+    todayCustomerDebtPayments.count += 1
+  }
   for (const payment of asRows(snapshot, 'customer_debt_payments')) {
     if (!inRange(payment.paid_at, todayStart, todayEnd)) continue
     todayCustomerDebtPayments.amount += asNumber(payment.amount)

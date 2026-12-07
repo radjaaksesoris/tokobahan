@@ -213,7 +213,7 @@ describe('offline operational analytics', () => {
       todayTransactionValue: 110,
       todayProfit: 92,
       todayOrders: 4,
-      todayCustomerDebtPayments: { amount: 15, count: 1 },
+      todayCustomerDebtPayments: { amount: 25, count: 2 },
       todayVendorDebtPayments: { amount: 25, count: 1 },
       todayPaymentCounts: { cash: 1, credit: 1, transfer: 1, qris: 1 },
       todayPaymentTotals: { cash: 8, credit: 30, transfer: 40, qris: 50 },
