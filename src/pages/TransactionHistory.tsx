@@ -35,6 +35,7 @@ interface SaleRow {
   amount_paid: number
   cash_received?: number | null
   created_at: string
+  history_at?: string
 }
 
 interface SaleItemRow {
@@ -79,7 +80,7 @@ interface ReturnedSaleItem {
 }
 
 const PAGE_SIZE = 20
-type PageCursor = { created_at: string; id: string } | null
+type PageCursor = { history_at: string; id: string } | null
 
 function TransactionTableSkeleton() {
   return (
@@ -152,31 +153,56 @@ export default function TransactionHistory() {
     try {
       const snapshot = await readOperationalSnapshot()
       if (!snapshot) throw new Error('Data lokal belum disiapkan. Buka Pengaturan untuk mengambil data awal.')
-      const [localSales, customers] = await Promise.all([
+      const [localSales, customers, customerDebtPayments] = await Promise.all([
         readOperationalTable<SaleRow>('sales', snapshot),
         readOperationalTable<{ id: string; name: string }>('customers', snapshot),
+        readOperationalTable<{ sale_id: string; paid_at: string }>('customer_debt_payments', snapshot),
       ])
       if (requestId !== loadRequestId.current) return
       const customerNames = new Map(customers.map((customer) => [customer.id, customer.name]))
+      const paymentsBySale = new Map<string, string[]>()
+      for (const payment of customerDebtPayments) {
+        const payments = paymentsBySale.get(payment.sale_id) || []
+        payments.push(payment.paid_at)
+        paymentsBySale.set(payment.sale_id, payments)
+      }
+      const dateStart = date ? startOfDay(new Date(`${date}T00:00:00`)).getTime() : null
+      const dateEnd = date ? endOfDay(new Date(`${date}T00:00:00`)).getTime() : null
       const filtered = localSales
         .map((sale) => ({
           ...sale,
           customer_name: sale.customer_id ? customerNames.get(sale.customer_id) || null : null,
         }))
-        .filter((sale) => !date || sale.created_at >= startOfDay(new Date(`${date}T00:00:00`)).toISOString() &&
-          sale.created_at <= endOfDay(new Date(`${date}T00:00:00`)).toISOString())
+        .map((sale) => {
+          const saleTime = new Date(sale.created_at).getTime()
+          const saleMatchesDate = dateStart === null || dateEnd === null ||
+            saleTime >= dateStart && saleTime <= dateEnd
+          const matchingPaymentDate = dateStart === null || dateEnd === null
+            ? undefined
+            : (paymentsBySale.get(sale.id) || [])
+                .filter((paidAt) => {
+                  const paidTime = new Date(paidAt).getTime()
+                  return paidTime >= dateStart && paidTime <= dateEnd
+                })
+                .sort((left, right) => right.localeCompare(left))[0]
+          return {
+            ...sale,
+            history_at: saleMatchesDate ? sale.created_at : matchingPaymentDate,
+          }
+        })
+        .filter((sale) => !date || sale.history_at)
         .filter((sale) => !term ||
           sale.invoice_no.toLocaleLowerCase().includes(term) ||
           sale.customer_name?.toLocaleLowerCase().includes(term) ||
           sale.payment_method.toLocaleLowerCase().includes(term) ||
           getPaymentMethodLabel(sale.payment_method).toLocaleLowerCase().includes(term))
         .sort((a, b) =>
-          b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id),
+          (b.history_at || b.created_at).localeCompare(a.history_at || a.created_at) || b.id.localeCompare(a.id),
         )
       const afterCursor = cursor
         ? filtered.filter((sale) =>
-          sale.created_at < cursor.created_at ||
-          sale.created_at === cursor.created_at && sale.id < cursor.id,
+          (sale.history_at || sale.created_at) < cursor.history_at ||
+          (sale.history_at || sale.created_at) === cursor.history_at && sale.id < cursor.id,
         )
         : filtered
       const visibleRows = afterCursor.slice(0, PAGE_SIZE)
@@ -649,9 +675,9 @@ export default function TransactionHistory() {
           <div className="relative min-w-0 flex-1 lg:w-80">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              aria-label="Cari invoice atau metode pembayaran"
+              aria-label="Cari nomor struk, pelanggan, atau metode pembayaran"
               className="pl-9 pr-10"
-              placeholder="Cari"
+              placeholder="Cari no. struk / pelanggan"
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value)
@@ -756,8 +782,8 @@ export default function TransactionHistory() {
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-1 py-2.5 text-center text-[11px] text-muted-foreground lg:px-4 lg:text-xs">
-                        <span className="lg:hidden">{format(new Date(sale.created_at), 'dd MMM yy', { locale: localeId })}</span>
-                        <span className="hidden lg:inline">{format(new Date(sale.created_at), 'dd MMM yyyy HH:mm', { locale: localeId })}</span>
+                        <span className="lg:hidden">{format(new Date(sale.history_at || sale.created_at), 'dd MMM yy', { locale: localeId })}</span>
+                        <span className="hidden lg:inline">{format(new Date(sale.history_at || sale.created_at), 'dd MMM yyyy HH:mm', { locale: localeId })}</span>
                       </td>
                       <td className="hidden whitespace-nowrap px-4 py-2.5 text-center text-xs capitalize lg:table-cell">
                         <span className={`inline-flex w-20 justify-center rounded-full px-2.5 py-1 font-semibold ${
@@ -813,7 +839,10 @@ export default function TransactionHistory() {
                 onClick={() => {
                   const lastSale = sales[sales.length - 1]
                   if (!lastSale) return
-                  setCursorHistory((current) => [...current.slice(0, page + 1), { created_at: lastSale.created_at, id: lastSale.id }])
+                  setCursorHistory((current) => [...current.slice(0, page + 1), {
+                    history_at: lastSale.history_at || lastSale.created_at,
+                    id: lastSale.id,
+                  }])
                   setPage((current) => current + 1)
                 }}
               >
