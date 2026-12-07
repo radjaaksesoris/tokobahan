@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { formatCurrency, formatNumber, toTitleCase } from '@/lib/utils'
-import { format, startOfDay, endOfDay } from 'date-fns'
+import { format } from 'date-fns'
 import { id as localeId } from 'date-fns/locale'
 import { Calendar, ChevronLeft, ChevronRight, CreditCard, Eye, Plus, Printer, Search, X } from 'lucide-react'
 import { LoadingDots } from '@/components/ui/LoadingDots'
@@ -35,7 +35,13 @@ interface SaleRow {
   amount_paid: number
   cash_received?: number | null
   created_at: string
-  history_at?: string
+}
+
+interface HistoryRow extends SaleRow {
+  history_at: string
+  history_key: string
+  history_type: 'sale' | 'customer-debt-payment'
+  debt_payment_amount?: number
 }
 
 interface SaleItemRow {
@@ -80,7 +86,7 @@ interface ReturnedSaleItem {
 }
 
 const PAGE_SIZE = 20
-type PageCursor = { history_at: string; id: string } | null
+type PageCursor = { history_at: string; history_key: string } | null
 
 function TransactionTableSkeleton() {
   return (
@@ -109,7 +115,7 @@ function TransactionTableSkeleton() {
 
 export default function TransactionHistory() {
   const profile = useAuthStore((state) => state.profile)
-  const [sales, setSales] = useState<SaleRow[]>([])
+  const [sales, setSales] = useState<HistoryRow[]>([])
   const [search, setSearch] = useState('')
   const [date, setDate] = useState('')
   const [page, setPage] = useState(0)
@@ -156,53 +162,72 @@ export default function TransactionHistory() {
       const [localSales, customers, customerDebtPayments] = await Promise.all([
         readOperationalTable<SaleRow>('sales', snapshot),
         readOperationalTable<{ id: string; name: string }>('customers', snapshot),
-        readOperationalTable<{ sale_id: string; paid_at: string }>('customer_debt_payments', snapshot),
+        readOperationalTable<{ id: string; sale_id: string; amount: number; paid_at: string }>('customer_debt_payments', snapshot),
       ])
       if (requestId !== loadRequestId.current) return
       const customerNames = new Map(customers.map((customer) => [customer.id, customer.name]))
-      const paymentsBySale = new Map<string, string[]>()
-      for (const payment of customerDebtPayments) {
-        const payments = paymentsBySale.get(payment.sale_id) || []
-        payments.push(payment.paid_at)
-        paymentsBySale.set(payment.sale_id, payments)
-      }
-      const dateStart = date ? startOfDay(new Date(`${date}T00:00:00`)).getTime() : null
-      const dateEnd = date ? endOfDay(new Date(`${date}T00:00:00`)).getTime() : null
-      const filtered = localSales
+      const customerName = (sale: SaleRow) =>
+        sale.customer_id ? customerNames.get(sale.customer_id) || null : null
+      const saleById = new Map(localSales.map((sale) => [sale.id, sale]))
+      const matchesDate = (value: string) =>
+        !date || format(new Date(value), 'yyyy-MM-dd') === date
+      const matchesSearch = (sale: SaleRow, name: string | null, paymentLabel = '') =>
+        !term ||
+        sale.invoice_no.toLocaleLowerCase().includes(term) ||
+        name?.toLocaleLowerCase().includes(term) ||
+        paymentLabel.includes(term) ||
+        sale.payment_method.toLocaleLowerCase().includes(term) ||
+        getPaymentMethodLabel(sale.payment_method).toLocaleLowerCase().includes(term)
+      const saleRows: HistoryRow[] = localSales
         .map((sale) => ({
           ...sale,
-          customer_name: sale.customer_id ? customerNames.get(sale.customer_id) || null : null,
+          customer_name: customerName(sale),
         }))
-        .map((sale) => {
-          const saleTime = new Date(sale.created_at).getTime()
-          const saleMatchesDate = dateStart === null || dateEnd === null ||
-            saleTime >= dateStart && saleTime <= dateEnd
-          const matchingPaymentDate = dateStart === null || dateEnd === null
-            ? undefined
-            : (paymentsBySale.get(sale.id) || [])
-                .filter((paidAt) => {
-                  const paidTime = new Date(paidAt).getTime()
-                  return paidTime >= dateStart && paidTime <= dateEnd
-                })
-                .sort((left, right) => right.localeCompare(left))[0]
+        .filter((sale) => matchesDate(sale.created_at) && matchesSearch(sale, sale.customer_name || null))
+        .map((sale) => ({
+          ...sale,
+          history_at: sale.created_at,
+          history_key: `sale:${sale.id}`,
+          history_type: 'sale' as const,
+        }))
+      const paymentRows: HistoryRow[] = customerDebtPayments
+        .filter((payment) => matchesDate(payment.paid_at))
+        .map((payment) => {
+          const sale = saleById.get(payment.sale_id)
+          const name = sale ? customerName(sale) : null
+          const linkedSale: SaleRow = sale || {
+            id: payment.sale_id,
+            invoice_no: '-',
+            total_amount: 0,
+            total_cost: 0,
+            total_profit: 0,
+            payment_method: 'credit',
+            cashier_id: null,
+            customer_id: null,
+            customer_name: null,
+            amount_paid: 0,
+            created_at: payment.paid_at,
+          }
           return {
-            ...sale,
-            history_at: saleMatchesDate ? sale.created_at : matchingPaymentDate,
+            ...linkedSale,
+            customer_name: name,
+            history_at: payment.paid_at,
+            history_key: `payment:${payment.id}`,
+            history_type: 'customer-debt-payment' as const,
+            debt_payment_amount: Number(payment.amount),
           }
         })
-        .filter((sale) => !date || sale.history_at)
-        .filter((sale) => !term ||
-          sale.invoice_no.toLocaleLowerCase().includes(term) ||
-          sale.customer_name?.toLocaleLowerCase().includes(term) ||
-          sale.payment_method.toLocaleLowerCase().includes(term) ||
-          getPaymentMethodLabel(sale.payment_method).toLocaleLowerCase().includes(term))
+        .filter((payment) =>
+          matchesSearch(payment, payment.customer_name || null, 'pelunasan hutang'),
+        )
+      const filtered = [...saleRows, ...paymentRows]
         .sort((a, b) =>
-          (b.history_at || b.created_at).localeCompare(a.history_at || a.created_at) || b.id.localeCompare(a.id),
+          b.history_at.localeCompare(a.history_at) || b.history_key.localeCompare(a.history_key),
         )
       const afterCursor = cursor
         ? filtered.filter((sale) =>
-          (sale.history_at || sale.created_at) < cursor.history_at ||
-          (sale.history_at || sale.created_at) === cursor.history_at && sale.id < cursor.id,
+          sale.history_at < cursor.history_at ||
+          sale.history_at === cursor.history_at && sale.history_key < cursor.history_key,
         )
         : filtered
       const visibleRows = afterCursor.slice(0, PAGE_SIZE)
@@ -640,7 +665,9 @@ export default function TransactionHistory() {
           cash_received: null,
         }
         setSelectedSale(updatedSale)
-        setSales((current) => current.map((sale) => sale.id === updatedSale.id ? updatedSale : sale))
+        setSales((current) => current.map((sale) =>
+          sale.id === updatedSale.id ? { ...sale, ...updatedSale } : sale,
+        ))
         setCreditCustomerName('')
         toast.success(`Metode pembayaran diubah menjadi ${PAYMENT_METHOD_LABELS[method]}`)
         setPaymentMethodSaving(false)
@@ -769,7 +796,7 @@ export default function TransactionHistory() {
                 <tbody>
                   {sales.map((sale, index) => (
                     <tr
-                      key={sale.id}
+                      key={sale.history_key}
                       className={`border-b border-stone-100 transition-colors hover:bg-primary/5 ${
                         index % 2 === 0 ? 'bg-surface' : 'bg-muted/50'
                       }`}
@@ -779,6 +806,9 @@ export default function TransactionHistory() {
                         <div className="flex min-w-0 flex-col items-center leading-tight">
                           {sale.customer_name && <span className="w-full truncate text-[11px] font-semibold text-ink">{sale.customer_name}</span>}
                           <span className="w-full truncate text-[10px] font-medium text-muted-foreground lg:text-xs">{sale.invoice_no}</span>
+                          {sale.history_type === 'customer-debt-payment' && (
+                            <span className="w-full truncate text-[9px] font-semibold text-primary lg:text-[10px]">Pelunasan hutang</span>
+                          )}
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-1 py-2.5 text-center text-[11px] text-muted-foreground lg:px-4 lg:text-xs">
@@ -787,7 +817,9 @@ export default function TransactionHistory() {
                       </td>
                       <td className="hidden whitespace-nowrap px-4 py-2.5 text-center text-xs capitalize lg:table-cell">
                         <span className={`inline-flex w-20 justify-center rounded-full px-2.5 py-1 font-semibold ${
-                          sale.payment_method.toLowerCase() === 'cash'
+                          sale.history_type === 'customer-debt-payment'
+                            ? 'bg-accent text-ink'
+                            : sale.payment_method.toLowerCase() === 'cash'
                             ? 'bg-ink text-white'
                             : sale.payment_method.toLowerCase() === 'transfer'
                               ? 'bg-accent text-ink'
@@ -795,24 +827,28 @@ export default function TransactionHistory() {
                                 ? 'bg-red-600 text-white'
                                 : 'bg-emerald-100 text-emerald-800'
                         }`}>
-                          {getPaymentMethodLabel(sale.payment_method)}
+                          {sale.history_type === 'customer-debt-payment'
+                            ? 'Pelunasan'
+                            : getPaymentMethodLabel(sale.payment_method)}
                         </span>
                       </td>
                       <td className="truncate px-1 py-2.5 text-center text-xs font-semibold text-ink lg:px-4 lg:text-sm">
-                        {formatCurrency(Number(sale.total_amount))}
+                        {formatCurrency(sale.debt_payment_amount ?? Number(sale.total_amount))}
                       </td>
                       <td className="truncate px-1 py-2.5 text-center text-[11px] font-medium text-emerald-600 lg:px-4 lg:text-xs">
-                        {formatCurrency(Number(sale.total_profit))}
+                        {sale.history_type === 'customer-debt-payment' ? '—' : formatCurrency(Number(sale.total_profit))}
                       </td>
                       <td className="px-1 py-2 text-center lg:px-3">
-                        <button
-                          className="rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
-                          onClick={() => openDetails(sale)}
-                          title={`Lihat ${sale.invoice_no}`}
-                          aria-label={`Lihat detail ${sale.invoice_no}`}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </button>
+                        {sale.invoice_no !== '-' && (
+                          <button
+                            className="rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                            onClick={() => openDetails(sale)}
+                            title={`Lihat ${sale.invoice_no}`}
+                            aria-label={`Lihat detail ${sale.invoice_no}`}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -840,8 +876,8 @@ export default function TransactionHistory() {
                   const lastSale = sales[sales.length - 1]
                   if (!lastSale) return
                   setCursorHistory((current) => [...current.slice(0, page + 1), {
-                    history_at: lastSale.history_at || lastSale.created_at,
-                    id: lastSale.id,
+                    history_at: lastSale.history_at,
+                    history_key: lastSale.history_key,
                   }])
                   setPage((current) => current + 1)
                 }}
