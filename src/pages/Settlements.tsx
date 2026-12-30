@@ -250,6 +250,10 @@ export default function Settlements() {
           const creditSales = tables.sales
             .filter((sale) => sale.payment_method === 'credit')
             .filter((sale) => {
+              const recordedPayments = (customerPaymentsBySale.get(sale.id) || [])
+                .reduce((sum, payment) => sum + Number(payment.amount), 0)
+              const outstanding = Number(sale.total_amount) - Number(sale.amount_paid || 0) - recordedPayments
+              if (outstanding <= 0.009) return false
               if (!creditSearch) return true
               const customer = sale.customer_id ? customerById.get(sale.customer_id) : null
               const customerName = customer ? String(customer.name) : 'Pelanggan'
