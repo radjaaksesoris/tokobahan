@@ -246,8 +246,16 @@ export default function Settlements() {
           setDebts(debts)
           setSelectedItems(Object.fromEntries(debts.map((debt) => [debt.id, []])))
         } else {
+          const creditSearch = customerSearch.trim().toLowerCase()
           const creditSales = tables.sales
             .filter((sale) => sale.payment_method === 'credit')
+            .filter((sale) => {
+              if (!creditSearch) return true
+              const customer = sale.customer_id ? customerById.get(sale.customer_id) : null
+              const customerName = customer ? String(customer.name) : 'Pelanggan'
+              return customerName.toLowerCase().includes(creditSearch)
+                || String(sale.invoice_no).toLowerCase().includes(creditSearch)
+            })
             .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || String(b.id).localeCompare(String(a.id)))
           const pageSales = creditSales.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE + 1)
           setHasNextPage(pageSales.length > PAGE_SIZE)
@@ -303,12 +311,12 @@ export default function Settlements() {
   }, [tab])
   useEffect(() => {
     void load()
-  }, [tab, page])
+  }, [tab, page, customerSearch])
   const openDebts = useMemo(() => {
     const search = customerSearch.trim().toLowerCase()
     return debts.filter((debt) => (
       debt.total - debt.paid > 0.009
-      && (tab === 'vendor' || !search || debt.name.toLowerCase().includes(search))
+      && (tab === 'vendor' || !search || debt.name.toLowerCase().includes(search) || debt.reference.toLowerCase().includes(search))
     ))
   }, [debts, customerSearch, tab])
   const filteredVendorPaymentHistory = useMemo(() => {
@@ -540,16 +548,22 @@ export default function Settlements() {
       <div className="relative">
         <Input
           value={customerSearch}
-          onChange={(event) => setCustomerSearch(event.target.value)}
-          placeholder="Cari nama pelanggan..."
-          aria-label="Cari nama pelanggan"
+          onChange={(event) => {
+            setPage(0)
+            setCustomerSearch(event.target.value)
+          }}
+          placeholder="Cari pelanggan atau invoice..."
+          aria-label="Cari nama pelanggan atau invoice"
           className="border-ink bg-ink pr-10 text-white placeholder:text-white/60 focus:border-accent focus:ring-accent/30"
         />
         {customerSearch && (
           <button
             type="button"
             aria-label="Reset pencarian"
-            onClick={() => setCustomerSearch('')}
+            onClick={() => {
+              setPage(0)
+              setCustomerSearch('')
+            }}
             className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <X className="h-4 w-4" />
