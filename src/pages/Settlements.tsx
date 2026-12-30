@@ -13,7 +13,7 @@ import { readOperationalSnapshot, updateOperationalSnapshot } from '@/lib/offlin
 
 type Tab = 'vendor' | 'customer' | 'vendor-history' | 'customer-history'
 type VendorPaymentMode = 'nominal' | 'item'
-type DebtPayment = { amount: number; paid_at: string }
+type DebtPayment = { amount: number; paid_at: string; type?: 'initial' | 'settlement' }
 type DebtItem = { batchId?: string; name: string; quantity: number; unit: string; unitPrice: number; subtotal: number; paid: number }
 type Debt = {
   id: string
@@ -68,6 +68,7 @@ type CustomerPaymentHistory = {
   id: string
   amount: number
   paid_at: string
+  type: 'initial' | 'settlement'
   sale: { invoice_no: string; customer: { name: string } | null } | null
 }
 const PAGE_SIZE = 50
@@ -89,6 +90,8 @@ export default function Settlements() {
   const [page, setPage] = useState(0)
   const [hasNextPage, setHasNextPage] = useState(false)
   const [pendingSettlement, setPendingSettlement] = useState<PendingSettlement | null>(null)
+  const [settlementSaving, setSettlementSaving] = useState(false)
+  const settlementSavingRef = useRef(false)
   const [settlementReceipt, setSettlementReceipt] = useState<CustomerDebtReceipt | null>(null)
 
   async function load() {
@@ -138,9 +141,10 @@ export default function Settlements() {
         saleItemsBySale.set(item.sale_id, items)
       }
         if (tab === 'vendor-history') {
-          const payments = tables.vendor_debt_payments
-            .filter((payment) => !historyDate || String(payment.paid_at).slice(0, 10) === historyDate)
-            .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)))
+        const search = historySearch.trim().toLowerCase()
+        const payments = tables.vendor_debt_payments
+          .filter((payment) => !historyDate || String(payment.paid_at).slice(0, 10) === historyDate)
+          .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)))
           const rows: VendorPaymentHistory[] = payments.map((payment) => {
             const batch = batchById.get(payment.stock_batch_id)
             const product = batch ? productById.get(batch.product_id) : undefined
@@ -157,14 +161,35 @@ export default function Settlements() {
             }
           })
           const start = page * PAGE_SIZE
-          setVendorPaymentHistory(rows.slice(start, start + PAGE_SIZE))
-          setHasNextPage(rows.length > start + PAGE_SIZE)
+          const filteredRows = rows.filter((item) => {
+            const vendorName = item.stock_batch?.vendor?.name || 'Vendor'
+            const productName = item.stock_batch?.product?.name || 'Produk tidak ditemukan'
+            return !search || `${vendorName} ${productName}`.toLowerCase().includes(search)
+          })
+          setVendorPaymentHistory(filteredRows.slice(start, start + PAGE_SIZE))
+          setCustomerPaymentHistory([])
+          setHasNextPage(filteredRows.length > start + PAGE_SIZE)
           setDebts([])
         } else if (tab === 'customer-history') {
-          const payments = tables.customer_debt_payments
-            .filter((payment) => !historyDate || String(payment.paid_at).slice(0, 10) === historyDate)
-            .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)))
-          const rows: CustomerPaymentHistory[] = payments.map((payment) => {
+          const search = historySearch.trim().toLowerCase()
+          const initialPayments: CustomerPaymentHistory[] = tables.sales
+            .filter((sale) => sale.payment_method === 'credit')
+            .flatMap((sale) => {
+              const amount = Number(sale.amount_paid || 0)
+              if (!Number.isFinite(amount) || amount <= 0) return []
+              const customer = sale.customer_id ? customerById.get(sale.customer_id) : null
+              return [{
+                id: `initial-${String(sale.id)}`,
+                amount,
+                paid_at: String(sale.created_at),
+                type: 'initial' as const,
+                sale: {
+                  invoice_no: String(sale.invoice_no),
+                  customer: customer ? { name: String(customer.name) } : null,
+                },
+              }]
+            })
+          const settlementPayments: CustomerPaymentHistory[] = tables.customer_debt_payments.map((payment) => {
             const sale = saleById.get(payment.sale_id)
             const customer = sale?.customer_id
               ? customerById.get(sale.customer_id)
@@ -173,21 +198,30 @@ export default function Settlements() {
               id: String(payment.id),
               amount: Number(payment.amount),
               paid_at: String(payment.paid_at),
+              type: 'settlement',
               sale: sale ? {
                 invoice_no: String(sale.invoice_no),
                 customer: customer ? { name: String(customer.name) } : null,
               } : null,
             }
           })
+          const rows = [...initialPayments, ...settlementPayments]
+            .filter((payment) => !historyDate || payment.paid_at.slice(0, 10) === historyDate)
+            .filter((payment) => {
+              const customerName = payment.sale?.customer?.name || 'Pelanggan'
+              const invoiceNo = payment.sale?.invoice_no || ''
+              return !search || `${customerName} ${invoiceNo}`.toLowerCase().includes(search)
+            })
+            .sort((a, b) => b.paid_at.localeCompare(a.paid_at) || a.id.localeCompare(b.id))
           const start = page * PAGE_SIZE
           setCustomerPaymentHistory(rows.slice(start, start + PAGE_SIZE))
+          setVendorPaymentHistory([])
           setHasNextPage(rows.length > start + PAGE_SIZE)
           setDebts([])
         } else if (tab === 'vendor') {
-          const rows: VendorDebtRow[] = tables.product_stock_batches
+          const allRows: VendorDebtRow[] = tables.product_stock_batches
             .filter((batch) => batch.payment_status === 'kredit')
             .sort((a, b) => String(a.due_date || '').localeCompare(String(b.due_date || '')))
-            .slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE + 1)
             .map((batch) => {
               const vendor = vendorById.get(batch.vendor_id)
               const product = productById.get(batch.product_id)
@@ -204,9 +238,14 @@ export default function Settlements() {
                   .map((payment) => ({ amount: Number(payment.amount), paid_at: String(payment.paid_at) })),
               }
             })
-          setHasNextPage(rows.length > PAGE_SIZE)
+          const rows = allRows.filter((row) =>
+            Number(row.quantity_received) * Number(row.unit_cost) -
+              row.vendor_debt_payments.reduce((sum, payment) => sum + Number(payment.amount), 0) > 0.009,
+          )
+          const pageRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE + 1)
+          setHasNextPage(pageRows.length > PAGE_SIZE)
           const grouped = new Map<string, Debt>()
-          for (const row of rows.slice(0, PAGE_SIZE)) {
+          for (const row of pageRows.slice(0, PAGE_SIZE)) {
             const receivedDate = row.received_at.slice(0, 10)
             const key = `${row.vendor_id || 'unknown'}:${receivedDate}`
             const existing = grouped.get(key)
@@ -266,7 +305,19 @@ export default function Settlements() {
           const debts = pageSales.slice(0, PAGE_SIZE).map((sale): Debt => {
             const customer = customerById.get(sale.customer_id)
             const customerPayments = (customerPaymentsBySale.get(sale.id) || [])
-              .map((payment) => ({ amount: Number(payment.amount), paid_at: String(payment.paid_at) }))
+              .map((payment): DebtPayment => ({
+                amount: Number(payment.amount),
+                paid_at: String(payment.paid_at),
+                type: 'settlement',
+              }))
+            const initialPayment = Number(sale.amount_paid || 0)
+            if (Number.isFinite(initialPayment) && initialPayment > 0) {
+              customerPayments.unshift({
+                amount: initialPayment,
+                paid_at: String(sale.created_at),
+                type: 'initial',
+              })
+            }
             const saleItems = (saleItemsBySale.get(sale.id) || [])
               .map((item) => ({
                 name: String(item.product_name),
@@ -283,7 +334,7 @@ export default function Settlements() {
               reference: String(sale.invoice_no),
               createdAt: String(sale.created_at),
               total: Number(sale.total_amount),
-              paid: Number(sale.amount_paid || 0) + customerPayments.reduce((sum, item) => sum + item.amount, 0),
+              paid: customerPayments.reduce((sum, item) => sum + item.amount, 0),
               due: null,
               payments: customerPayments,
               items: saleItems,
@@ -315,7 +366,7 @@ export default function Settlements() {
   }, [tab])
   useEffect(() => {
     void load()
-  }, [tab, page, customerSearch])
+  }, [tab, page, customerSearch, historySearch, historyDate])
   const openDebts = useMemo(() => {
     const search = customerSearch.trim().toLowerCase()
     return debts.filter((debt) => (
@@ -361,7 +412,9 @@ export default function Settlements() {
   }
 
   async function confirmSettlement() {
-    if (!pendingSettlement) return
+    if (!pendingSettlement || settlementSavingRef.current) return
+    settlementSavingRef.current = true
+    setSettlementSaving(true)
     const { debt, amount, selectedBatchIds } = pendingSettlement
     const allocations: Array<{ stock_batch_id: string; amount: number }> = []
     let remaining = amount
@@ -467,7 +520,12 @@ export default function Settlements() {
         setPendingSettlement(null)
         return
       }
-    } catch (error) { toast.error(error instanceof Error ? error.message : 'Pelunasan gagal dicatat') }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Pelunasan gagal dicatat')
+    } finally {
+      settlementSavingRef.current = false
+      setSettlementSaving(false)
+    }
   }
 
   function closeSettlementReceipt() {
@@ -486,7 +544,7 @@ export default function Settlements() {
       createdAt: latestPayment?.paid_at || debt.createdAt,
       total: debt.total,
       payment: latestPayment?.amount ?? debt.paid,
-      paymentType: latestPayment ? 'settlement' : 'initial',
+      paymentType: latestPayment?.type === 'settlement' ? 'settlement' : 'initial',
       remainingDebt: Math.max(0, debt.total - debt.paid),
       items: debt.items,
     })
@@ -503,7 +561,10 @@ export default function Settlements() {
           <div className="relative min-w-0 sm:w-64">
             <Input
               value={historySearch}
-              onChange={(event) => setHistorySearch(event.target.value)}
+              onChange={(event) => {
+                setPage(0)
+                setHistorySearch(event.target.value)
+              }}
               placeholder={tab === 'vendor-history' ? 'Cari vendor atau item...' : 'Cari pelanggan atau invoice...'}
               aria-label={tab === 'vendor-history' ? 'Cari nama vendor atau item' : 'Cari nama pelanggan atau invoice'}
               className="min-w-0 border-ink bg-ink pr-10 text-white placeholder:text-white/60 focus:border-accent focus:ring-accent/30"
@@ -512,7 +573,10 @@ export default function Settlements() {
               <button
                 type="button"
                 aria-label="Reset pencarian"
-                onClick={() => setHistorySearch('')}
+                onClick={() => {
+                  setPage(0)
+                  setHistorySearch('')
+                }}
                 className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <X className="h-4 w-4" />
@@ -524,7 +588,10 @@ export default function Settlements() {
             <input
               type="date"
               value={historyDate}
-              onChange={(event) => setHistoryDate(event.target.value)}
+              onChange={(event) => {
+                setPage(0)
+                setHistoryDate(event.target.value)
+              }}
               aria-label="Filter tanggal pembayaran"
               className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none"
             />
@@ -606,12 +673,13 @@ export default function Settlements() {
       filteredCustomerPaymentHistory.length === 0 ? <Card className="border-border bg-muted/50"><CardContent className="p-6 text-center text-sm text-ink">Belum ada riwayat pembayaran pelanggan.</CardContent></Card> : (
         <Card className="border-border bg-surface"><CardContent className="p-3">
           <div className="max-h-[calc(100dvh-22rem)] overflow-auto border-t border-border">
-            <table className="w-full min-w-[38rem] text-center text-sm">
+            <table className="w-full min-w-[44rem] text-center text-sm">
               <thead className="sticky top-0 z-10 border-y border-white/10 bg-ink text-xs text-white shadow-[0_2px_0_rgba(32,42,46,0.2)]">
                 <tr>
                   <th className="py-2 font-medium">Tanggal</th>
                   <th className="py-2 font-medium">Pelanggan</th>
                   <th className="py-2 font-medium">Invoice</th>
+                  <th className="py-2 font-medium">Jenis</th>
                   <th className="py-2 font-medium">Nominal</th>
                 </tr>
               </thead>
@@ -621,6 +689,7 @@ export default function Settlements() {
                     <td className="py-2 text-muted-foreground">{new Date(item.paid_at).toLocaleDateString('id-ID')}</td>
                     <td className="py-2 font-medium text-ink">{item.sale?.customer?.name || 'Pelanggan'}</td>
                     <td className="py-2">{item.sale?.invoice_no || '-'}</td>
+                    <td className="py-2">{item.type === 'initial' ? 'Pembayaran awal' : 'Cicilan'}</td>
                     <td className="py-2 font-semibold text-primary">{formatCurrency(Number(item.amount))}</td>
                   </tr>
                 ))}
@@ -748,7 +817,7 @@ export default function Settlements() {
               <div className="mt-3 space-y-1 border-t border-border pt-2 text-xs text-muted-foreground">
                 {debt.payments.map((item, index) => (
                   <p key={`${debt.id}-payment-${index}`}>
-                    Pembayaran {index + 1}: {formatCurrency(item.amount)} · {new Date(item.paid_at).toLocaleDateString('id-ID')}
+                    {item.type === 'initial' ? 'Pembayaran awal' : `Cicilan ${index + 1}`}: {formatCurrency(item.amount)} · {new Date(item.paid_at).toLocaleDateString('id-ID')}
                   </p>
                 ))}
               </div>
@@ -757,7 +826,7 @@ export default function Settlements() {
         )}
       </CardContent></Card>)}
     </div>}
-    {(debts.length > 0 || vendorPaymentHistory.length > 0) && (
+    {(debts.length > 0 || vendorPaymentHistory.length > 0 || customerPaymentHistory.length > 0) && (
       <div className="flex items-center justify-between border-t border-border pt-3">
         <span className="text-xs text-muted-foreground">Halaman {page + 1}</span>
         <div className="flex gap-2">
@@ -789,8 +858,10 @@ export default function Settlements() {
             </p>
           )}
           <div className="mt-5 flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setPendingSettlement(null)}>Batal</Button>
-            <Button onClick={() => void confirmSettlement()}>Ya, Bayar</Button>
+          <Button variant="outline" disabled={settlementSaving} onClick={() => setPendingSettlement(null)}>Batal</Button>
+          <Button disabled={settlementSaving} onClick={() => void confirmSettlement()}>
+            {settlementSaving ? 'Menyimpan...' : 'Ya, Bayar'}
+          </Button>
           </div>
         </div>
       </div>
