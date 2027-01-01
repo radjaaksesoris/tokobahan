@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
-import { AlertTriangle, Bell, ChevronDown, ClipboardCheck, Database, Download, RefreshCw, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { AlertTriangle, Bell, ChevronDown, ClipboardCheck, Database, Download, Printer, RefreshCw, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { LoadingDots } from '@/components/ui/LoadingDots'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
@@ -48,6 +48,13 @@ import {
   getInactiveProductVisibility,
   setInactiveProductVisibility,
 } from '@/lib/inactiveProductVisibility'
+import {
+  RECEIPT_PAPER_SIZES,
+  getReceiptPaperSize,
+  setReceiptPaperSize,
+  useReceiptPaperSize,
+  type ReceiptPaperSize,
+} from '@/lib/receiptPaperSize'
 
 const BUILT_IN_UNITS = Object.entries(UNIT_LABELS).map(([id, name]) => ({ id, name, builtIn: true }))
 const BACKUP_BUCKET = 'operational-backups'
@@ -96,12 +103,19 @@ export default function Settings() {
   const [unitName, setUnitName] = useState('')
   const [unitLoading, setUnitLoading] = useState(false)
   const [showInactiveProducts, setShowInactiveProducts] = useState(getInactiveProductVisibility)
+  const receiptPaperSize = useReceiptPaperSize()
   const [stockOpnameOpen, setStockOpnameOpen] = useState(false)
   const [normalizingStock, setNormalizingStock] = useState(false)
-  const [activeTab, setActiveTab] = useState<'master' | 'stock' | 'backup' | 'notification'>('master')
+  const [activeTab, setActiveTab] = useState<'master' | 'stock' | 'backup' | 'notification' | 'printer'>('master')
   const [localBackupStatus, setLocalBackupStatus] = useState<{ supported: boolean; configured: boolean; folderName?: string }>({ supported: true, configured: false })
   const [localBackupLoading, setLocalBackupLoading] = useState(false)
   const [updateLoading, setUpdateLoading] = useState(false)
+  function changeReceiptPaperSize(size: ReceiptPaperSize) {
+    if (size === getReceiptPaperSize()) return
+    setReceiptPaperSize(size)
+    toast.success(`Ukuran struk diubah ke ${size} mm untuk perangkat ini`)
+  }
+
   const renderTabNavigation = (className: string, isDesktop = false) => (
     <nav className={className} aria-label="Bagian pengaturan" role="tablist">
       {([
@@ -109,6 +123,7 @@ export default function Settings() {
         ['stock', 'Stok'],
         ['backup', 'Backup'],
         ['notification', 'Notifikasi'],
+        ['printer', 'Printer'],
       ] as const).map(([tab, label]) => (
         <button
           key={tab}
@@ -937,9 +952,9 @@ export default function Settings() {
     <div className="mx-auto max-w-[1440px] space-y-6">
       <div className="page-header sticky top-[-1rem] z-30 flex flex-col justify-center -mx-4 -mt-4 bg-ink px-4 py-4 text-white shadow-[0_3px_0_rgba(32,42,46,0.2)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-[-2rem] lg:-mx-8 lg:-mt-8 lg:!mb-0 lg:px-8 lg:py-5">
         <h2 className="text-3xl font-bold tracking-tight text-white">Pengaturan</h2>
-        <p className="mt-1 max-w-2xl text-sm text-accent">Kelola data dasar, stok, backup, dan notifikasi aplikasi.</p>
-        {renderTabNavigation('mt-4 -mx-1 grid w-full grid-cols-4 gap-1 pb-1 lg:hidden')}
-        {renderTabNavigation('mt-4 hidden w-full grid-cols-4 gap-2 lg:grid', true)}
+        <p className="mt-1 max-w-2xl text-sm text-accent">Kelola data dasar, stok, backup, notifikasi, dan printer aplikasi.</p>
+        {renderTabNavigation('mt-4 -mx-1 grid w-full grid-cols-5 gap-1 pb-1 lg:hidden')}
+        {renderTabNavigation('mt-4 hidden w-full grid-cols-5 gap-2 lg:grid', true)}
       </div>
 
       {activeTab === 'master' && <section aria-labelledby="master-data-heading" className="space-y-3 lg:pt-3">
@@ -1423,6 +1438,65 @@ export default function Settings() {
           </div>
         </CardContent>
       </Card>
+      </section>}
+
+      {activeTab === 'printer' && <section aria-labelledby="printer-heading" className="space-y-3 lg:pt-3">
+        <div>
+          <h3 id="printer-heading" className="text-lg font-bold tracking-tight text-ink">Printer &amp; ukuran struk</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Pilih lebar kertas struk sesuai printer thermal di perangkat ini. Pengaturan hanya berlaku di perangkat ini, bukan semua kasir.</p>
+        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Printer className="h-5 w-5 text-primary" />
+              Ukuran kertas struk
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Ukuran kertas struk">
+              {RECEIPT_PAPER_SIZES.map((option) => {
+                const selected = receiptPaperSize === option.id
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => changeReceiptPaperSize(option.id)}
+                    className={`relative rounded-xl border-2 px-4 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      selected
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border bg-surface hover:border-primary/40 hover:bg-primary/5'
+                    }`}
+                  >
+                    {option.id === '58' && (
+                      <span className="absolute right-3 top-3 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                        Default
+                      </span>
+                    )}
+                    <span className="block text-2xl font-black tracking-tight text-ink">{option.label}</span>
+                    <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{option.description}</span>
+                    <span className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${selected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${selected ? 'bg-primary-foreground' : 'bg-muted-foreground/50'}`} />
+                      {selected ? 'Sedang dipakai' : 'Ketuk untuk memakai'}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            <div className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                Saat ini perangkat ini memakai struk <strong className="text-ink">{receiptPaperSize} mm</strong>.
+                {' '}Pastikan kertas di dialog cetak printer juga dipilih <strong className="text-ink">{receiptPaperSize} mm</strong> —
+                aplikasi tidak bisa memaksa ukuran kertas printer dari browser.
+              </p>
+              <p className="mt-1">
+                Nominal pada struk sengaja dibuat lebih besar dan tebal (total paling besar) agar mudah dibaca pelanggan dan kasir.
+                Ganti ukuran ini hanya pada perangkat yang printernya memang {receiptPaperSize === '58' ? '80 mm' : '58 mm'}.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </section>}
 
       {activeTab === 'notification' && <section aria-labelledby="notification-heading" className="space-y-3 lg:pt-3">

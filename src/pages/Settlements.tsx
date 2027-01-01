@@ -7,6 +7,7 @@ import { formatCurrency } from '@/lib/utils'
 import { UNIT_LABELS } from '@/types'
 import { toast } from 'sonner'
 import { invokeReceiptPrint } from '@/lib/receiptPrint'
+import { useReceiptPaperSize } from '@/lib/receiptPaperSize'
 import { WalletCards, ChevronLeft, ChevronRight, Printer, X } from 'lucide-react'
 import { useAuthStore } from '@/store/useAuthStore'
 import { readOperationalSnapshot, updateOperationalSnapshot } from '@/lib/offlineOperationalSnapshot'
@@ -883,6 +884,7 @@ function SettlementReceiptPreview({
   onClose: () => void
 }) {
   const printButtonRef = useRef<HTMLButtonElement>(null)
+  const receiptPaperSize = useReceiptPaperSize()
 
   useEffect(() => {
     const focusTimer = window.setTimeout(() => printButtonRef.current?.focus({ preventScroll: true }), 0)
@@ -955,7 +957,7 @@ function SettlementReceiptPreview({
         <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
           <CardContent className="space-y-4 p-5">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Preview struk 58 mm</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{`Preview struk ${receiptPaperSize} mm`}</p>
               <h3 className="mt-1 text-xl font-bold text-ink">Siap dicetak</h3>
               <p className="mt-1 text-sm text-muted-foreground">
                 {receipt.invoiceNo} · {formatCurrency(receipt.payment)}

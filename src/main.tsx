@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { clearStaleBuildRecoveryParam, recoverFromStaleBuild } from '@/lib/recoverFromStaleBuild'
+import { applyReceiptPaperSize } from '@/lib/receiptPaperSize'
 
+applyReceiptPaperSize()
 clearStaleBuildRecoveryParam()
 
 window.addEventListener('vite:preloadError', (event) => {

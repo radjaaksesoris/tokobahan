@@ -34,6 +34,7 @@ import { createOfflineInvoice } from '@/lib/offlineInvoice'
 import { formatAvailableStockInUnit, formatMixedStockQuantity, getAvailableQuantityInUnit, getStockConversion, getStockUnitsForSale, getUnitConversion, getUnitCost } from '@/lib/productUnits'
 import { PAYMENT_METHOD_LABELS, type PaymentMethod } from '@/lib/paymentMethods'
 import { invokeReceiptPrint } from '@/lib/receiptPrint'
+import { useReceiptPaperSize } from '@/lib/receiptPaperSize'
 import { ReceiptPaymentMethod } from '@/components/ReceiptPaymentMethod'
 
 function sortCatalogProducts(products: Product[]) {
@@ -70,6 +71,8 @@ function getProductSaleUnits(product: Product): UnitType[] {
 
 export default function POS() {
   const navigate = useNavigate()
+  const receiptPaperSize = useReceiptPaperSize()
+  const receiptPaperSizeHint = `${receiptPaperSize} mm`
   const [products, setProducts] = useState<Product[]>([])
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
@@ -837,7 +840,7 @@ export default function POS() {
                 <span>
                   <span className="block text-sm font-semibold text-ink">Tampilkan preview struk</span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                    Periksa tampilan struk 58 mm sebelum mencetak.
+                    Periksa tampilan struk {receiptPaperSizeHint} sebelum mencetak.
                   </span>
                 </span>
               </label>
@@ -893,6 +896,7 @@ function ReceiptPreview({
   onPrinted: () => void
 }) {
   const printButtonRef = useRef<HTMLButtonElement>(null)
+  const receiptPaperSize = useReceiptPaperSize()
   const autoPrintStartedRef = useRef(false)
   const [autoPrintFailed, setAutoPrintFailed] = useState(false)
 
@@ -931,7 +935,7 @@ function ReceiptPreview({
           <CardContent className="space-y-4 p-5">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                {autoPrintFailed ? 'Cetak otomatis gagal' : 'Preview struk 58 mm'}
+                {autoPrintFailed ? 'Cetak otomatis gagal' : `Preview struk ${receiptPaperSize} mm`}
               </p>
               <h3 className="mt-1 text-xl font-bold text-ink">
                 {autoPrintFailed ? 'Struk siap dicoba kembali' : 'Siap dicetak'}

@@ -13,6 +13,7 @@ import { readOperationalSnapshot, updateOperationalSnapshot } from '@/lib/offlin
 import { readOperationalTable } from '@/lib/offlineOperationalRepository'
 import { toast } from 'sonner'
 import { invokeReceiptPrint } from '@/lib/receiptPrint'
+import { useReceiptPaperSize } from '@/lib/receiptPaperSize'
 import { useAuthStore } from '@/store/useAuthStore'
 import { getPaymentMethodLabel } from '@/lib/paymentMethods'
 import { ReceiptPaymentMethod } from '@/components/ReceiptPaymentMethod'
@@ -158,6 +159,7 @@ export default function TransactionHistory() {
   const [returnSaving, setReturnSaving] = useState(false)
   const [cachedAt, setCachedAt] = useState<number | null>(null)
   const [reprint, setReprint] = useState<ReprintData | null>(null)
+  const receiptPaperSize = useReceiptPaperSize()
   const [paymentMethodSaving, setPaymentMethodSaving] = useState(false)
   const [creditCustomerName, setCreditCustomerName] = useState('')
   const [editingSale, setEditingSale] = useState(false)
@@ -1234,7 +1236,7 @@ export default function TransactionHistory() {
             <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
               <CardHeader className="flex-row items-start justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Cetak ulang struk</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">{`Cetak ulang struk ${receiptPaperSize} mm`}</p>
                   <CardTitle className="mt-1">{reprint.invoiceNo}</CardTitle>
                   <p className="mt-1 text-sm text-muted-foreground">{formatCurrency(reprint.total)}</p>
                 </div>

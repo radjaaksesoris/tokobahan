@@ -21,6 +21,10 @@
   --radius-sm: 0.5rem;
 }
 
+:root {
+  --receipt-paper-width: 58mm;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -969,7 +973,7 @@ html::-webkit-scrollbar {
 }
 
 .receipt-preview-frame .receipt-document {
-  width: 58mm;
+  width: var(--receipt-paper-width);
   max-width: 100%;
   margin: 0 auto;
   padding: 16px 14px 18px;
@@ -1098,7 +1102,8 @@ html::-webkit-scrollbar {
 
 .receipt-preview-frame .receipt-total {
   margin: 7px 0;
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .receipt-preview-frame .receipt-footer {
@@ -1133,7 +1138,8 @@ html::-webkit-scrollbar {
 
 .receipt-item-detail > :last-child {
   color: #202a2e;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
 }
 
 .receipt-customer {
@@ -1156,17 +1162,19 @@ html::-webkit-scrollbar {
 
 .receipt-total-highlight {
   margin-top: 8px;
-  padding: 8px 4px;
+  padding: 9px 6px;
   border-top: 1px solid #202a2e;
   border-bottom: 3px double #202a2e;
   color: #202a2e;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .receipt-total-highlight > :last-child {
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .receipt-summary {
@@ -1177,11 +1185,12 @@ html::-webkit-scrollbar {
 
 .receipt-summary > :last-child {
   color: #202a2e;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
 }
 
 .receipt-summary-debt > :last-child {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 900;
 }
 
@@ -1268,12 +1277,12 @@ html::-webkit-scrollbar {
 
   html,
   body {
-    width: 58mm;
+    width: var(--receipt-paper-width);
     height: auto !important;
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    min-width: 58mm;
+    min-width: var(--receipt-paper-width);
     background: #fff !important;
     background-image: none !important;
   }
@@ -1290,7 +1299,7 @@ html::-webkit-scrollbar {
 
   body > #receipt-print-root {
     display: block !important;
-    width: 58mm !important;
+    width: var(--receipt-paper-width) !important;
     height: auto !important;
     min-height: 0 !important;
     margin: 0 !important;
@@ -1443,7 +1452,23 @@ html::-webkit-scrollbar {
 
   .receipt-total {
     margin: 7px 0;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .receipt-item-detail > :last-child {
     font-size: 11px;
+    font-weight: 900;
+  }
+
+  .receipt-summary > :last-child {
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .receipt-summary-debt > :last-child {
+    font-size: 16px;
+    font-weight: 900;
   }
 
   .receipt-footer {
@@ -1468,14 +1493,17 @@ html::-webkit-scrollbar {
 
   .receipt-total-highlight {
     margin-top: 8px;
-    padding: 8px 4px;
+    padding: 9px 6px;
     border-top: 1px solid #000;
     border-bottom: 3px double #000;
-    font-size: 11px;
+    font-size: 13px;
+    font-weight: 900;
   }
 
   .receipt-total-highlight > :last-child {
-    font-size: 14px;
+    font-size: 18px;
+    font-weight: 900;
+    white-space: nowrap;
   }
 
   .receipt-summary {
@@ -1487,5 +1515,44 @@ html::-webkit-scrollbar {
     padding-top: 9px;
     border-top: 1px dashed #555;
     font-size: 8px;
+  }
+}
+
+/* Ukuran 80 mm: struk lebih lebar, nominal dibuat lebih besar lagi agar mudah dibaca */
+html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-document {
+  font-size: 11px;
+  padding: 18px 16px 20px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-total-highlight > :last-child {
+  font-size: 21px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-item-detail > :last-child,
+html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-summary > :last-child {
+  font-size: 12px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-summary-debt > :last-child {
+  font-size: 18px;
+}
+
+@media print {
+  html[data-receipt-paper-size='80'] body > #receipt-print-root {
+    font-size: 11px;
+    padding: 3mm 6mm 4mm !important;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-total-highlight > :last-child {
+    font-size: 21px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-item-detail > :last-child,
+  html[data-receipt-paper-size='80'] .receipt-summary > :last-child {
+    font-size: 12px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-summary-debt > :last-child {
+    font-size: 18px;
   }
 }
