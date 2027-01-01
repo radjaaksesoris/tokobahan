@@ -1203,33 +1203,57 @@ html::-webkit-scrollbar {
 .receipt-payment-method {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 8px;
-  padding: 7px;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 7px 8px;
   border: 2px solid #202a2e;
+  border-radius: 6px;
   color: #202a2e;
+  background: #fff;
 }
 
 .receipt-payment-method-transfer {
-  border-radius: 3px;
+  border-radius: 6px;
 }
 
 .receipt-payment-method-qris {
   border-style: double;
   border-width: 3px;
+  border-radius: 6px;
+}
+
+.receipt-payment-badge {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #202a2e;
+  color: #fff;
+}
+
+.receipt-payment-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.receipt-payment-method-qris .receipt-payment-badge {
+  border-radius: 8px;
 }
 
 .receipt-payment-code {
   display: flex;
-  width: 34px;
-  height: 30px;
-  flex: 0 0 34px;
+  margin-left: auto;
+  padding: 3px 7px;
   align-items: center;
   justify-content: center;
   border: 1.5px solid #202a2e;
-  font-size: 11px;
+  border-radius: 999px;
+  font-size: 9px;
   font-weight: 900;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 .receipt-payment-method-qris .receipt-payment-code {
@@ -1245,17 +1269,35 @@ html::-webkit-scrollbar {
 }
 
 .receipt-payment-caption {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 7px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.receipt-payment-rule {
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  flex: 0 0 10px;
+  background: #202a2e;
 }
 
 .receipt-payment-copy strong {
-  margin-top: 2px;
-  font-size: 14px;
+  margin-top: 3px;
+  font-size: 15px;
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.receipt-payment-dot {
+  color: #202a2e;
 }
 
 .receipt-footer {
@@ -1522,6 +1564,89 @@ html::-webkit-scrollbar {
     font-size: 9px;
   }
 
+  .receipt-payment-method {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 7px 8px;
+    border: 2px solid #000;
+    border-radius: 6px;
+    color: #000;
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .receipt-payment-badge {
+    display: flex;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #000 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .receipt-payment-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .receipt-payment-code {
+    display: flex;
+    margin-left: auto;
+    padding: 3px 7px;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #000;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+
+  .receipt-payment-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .receipt-payment-caption {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .receipt-payment-rule {
+    display: inline-block;
+    width: 10px;
+    height: 2px;
+    flex: 0 0 10px;
+    background: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .receipt-payment-copy strong {
+    margin-top: 3px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
   .receipt-footer {
     padding-top: 9px;
     border-top: 1px dashed #555;
@@ -1626,20 +1751,43 @@ html[data-receipt-paper-size='80'] .receipt-change > :last-child {
   font-weight: 900;
 }
 
-html[data-receipt-paper-size='80'] .receipt-payment-caption {
-  font-size: 9px;
+html[data-receipt-paper-size='80'] .receipt-payment-method {
+  gap: 12px;
+  padding: 10px 12px;
 }
 
-html[data-receipt-paper-size='80'] .receipt-payment-copy strong {
-  font-size: 17px;
+html[data-receipt-paper-size='80'] .receipt-payment-badge {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+  border-radius: 10px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-payment-icon {
+  width: 27px;
+  height: 27px;
 }
 
 html[data-receipt-paper-size='80'] .receipt-payment-code {
-  width: 40px;
-  height: 34px;
-  flex-basis: 40px;
-  font-size: 13px;
+  font-size: 12px;
+  padding: 4px 9px;
 }
+
+html[data-receipt-paper-size='80'] .receipt-payment-caption {
+  font-size: 10px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-payment-rule {
+  width: 20px;
+  flex-basis: 20px;
+  height: 3px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-payment-copy strong {
+  font-size: 21px;
+}
+
+
 
 html[data-receipt-paper-size='80'] .receipt-footer {
   font-size: 10px;
@@ -1736,20 +1884,43 @@ html[data-receipt-paper-size='80'] .receipt-footer {
     font-weight: 900;
   }
 
-  html[data-receipt-paper-size='80'] .receipt-payment-caption {
-    font-size: 9px;
+  html[data-receipt-paper-size='80'] .receipt-payment-method {
+    gap: 12px;
+    padding: 10px 12px;
   }
 
-  html[data-receipt-paper-size='80'] .receipt-payment-copy strong {
-    font-size: 17px;
+  html[data-receipt-paper-size='80'] .receipt-payment-badge {
+    width: 46px;
+    height: 46px;
+    flex-basis: 46px;
+    border-radius: 10px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-payment-icon {
+    width: 27px;
+    height: 27px;
   }
 
   html[data-receipt-paper-size='80'] .receipt-payment-code {
-    width: 40px;
-    height: 34px;
-    flex-basis: 40px;
-    font-size: 13px;
+    font-size: 12px;
+    padding: 4px 9px;
   }
+
+  html[data-receipt-paper-size='80'] .receipt-payment-caption {
+    font-size: 10px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-payment-rule {
+    width: 20px;
+    flex-basis: 20px;
+    height: 3px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-payment-copy strong {
+    font-size: 21px;
+  }
+
+
 
   html[data-receipt-paper-size='80'] .receipt-footer {
     font-size: 10px;
