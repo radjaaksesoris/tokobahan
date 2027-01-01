@@ -459,7 +459,7 @@ export default function Dashboard() {
               variant="ghost"
               onClick={() => void refreshDataAndApp()}
               disabled={refreshing || !isOnline}
-              className="min-w-0 flex-1 border border-white/20 bg-white/[0.06] px-3 py-3 text-sm font-semibold text-white shadow-none hover:bg-white/10 hover:text-white lg:hidden"
+              className="h-11 min-w-0 flex-1 border border-white/20 bg-white/[0.06] px-3 text-sm font-semibold text-white shadow-none hover:bg-white/10 hover:text-white lg:hidden"
               aria-label={refreshing ? 'Sedang mengambil pembaruan data dan aplikasi' : 'Ambil pembaruan data dan aplikasi'}
               title={isOnline ? 'Ambil data terbaru dari server dan periksa pembaruan aplikasi' : 'Hubungkan perangkat ke internet'}
             >
@@ -469,7 +469,7 @@ export default function Dashboard() {
           )}
           {syncReminderVisible ? (
             <div
-              className={`flex min-w-0 flex-1 items-center gap-2 rounded-2xl border px-3 py-2.5 text-left text-xs shadow-sm lg:flex-none ${
+              className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 text-left text-xs shadow-sm lg:flex-none ${
                 isOnline
                   ? 'border-sky-300 bg-sky-100 text-sky-950'
                   : 'border-amber-300 bg-amber-100 text-amber-950'
@@ -491,14 +491,12 @@ export default function Dashboard() {
           ) : (
             <>
               <div
-                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-center text-white lg:flex-none lg:px-4 lg:text-left"
+                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-4 text-center text-sm font-semibold text-white lg:flex-none lg:justify-start"
                 aria-label={`Status toko ${isOnline ? 'aktif' : 'offline'}`}
               >
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Status toko</p>
-                <p className="mt-1 flex items-center justify-center gap-2 text-sm font-semibold lg:justify-start">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? 'bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.15)]' : 'bg-red-400 shadow-[0_0_0_3px_rgba(248,113,113,0.15)]'}`} />
-                  {isOnline ? 'Aktif' : 'Offline'}
-                </p>
+                <span className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? 'bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.15)]' : 'bg-red-400 shadow-[0_0_0_3px_rgba(248,113,113,0.15)]'}`} />
+                <span>Status toko</span>
+                {!isOnline && <span className="font-medium text-red-300">Offline</span>}
               </div>
             </>
           )}
