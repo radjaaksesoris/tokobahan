@@ -648,7 +648,7 @@ export default function Settlements() {
         <Card className="border-border bg-surface"><CardContent className="p-3">
           <div className="max-h-[calc(100dvh-22rem)] overflow-auto border-t border-border">
             <table className="w-full min-w-[42rem] text-center text-sm">
-              <thead className="sticky top-0 z-10 border-y border-white/10 bg-ink text-xs text-white shadow-[0_2px_0_rgba(32,42,46,0.2)]">
+              <thead className="sticky top-0 z-10 border-y border-b border-border bg-muted text-xs font-semibold text-ink shadow-[0_2px_0_rgba(32,42,46,0.06)]">
                 <tr>
                   <th className="py-2 font-medium">Tanggal</th>
                   <th className="py-2 font-medium">Vendor</th>
@@ -675,7 +675,7 @@ export default function Settlements() {
         <Card className="border-border bg-surface"><CardContent className="p-3">
           <div className="max-h-[calc(100dvh-22rem)] overflow-auto border-t border-border">
             <table className="w-full min-w-[44rem] text-center text-sm">
-              <thead className="sticky top-0 z-10 border-y border-white/10 bg-ink text-xs text-white shadow-[0_2px_0_rgba(32,42,46,0.2)]">
+              <thead className="sticky top-0 z-10 border-y border-b border-border bg-muted text-xs font-semibold text-ink shadow-[0_2px_0_rgba(32,42,46,0.06)]">
                 <tr>
                   <th className="py-2 font-medium">Tanggal</th>
                   <th className="py-2 font-medium">Pelanggan</th>
@@ -815,7 +815,7 @@ export default function Settlements() {
               </ul>
               <div className="hidden max-h-64 overflow-auto border-t border-amber-200/80 sm:block">
                 <table className="w-full text-center text-xs">
-                  <thead className="sticky top-0 z-10 border-y border-white/10 bg-ink text-xs text-white shadow-[0_2px_0_rgba(32,42,46,0.2)]">
+                  <thead className="sticky top-0 z-10 border-y border-b border-border bg-muted text-xs font-semibold text-ink shadow-[0_2px_0_rgba(32,42,46,0.06)]">
                     <tr>
                       <th className="py-1 font-medium">Item</th>
                       <th className="py-1 font-medium">Jumlah</th>

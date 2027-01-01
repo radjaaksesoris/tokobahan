@@ -185,7 +185,7 @@ export default function Reports() {
       <Card className="overflow-hidden border-primary/15 bg-primary text-white shadow-popover">
         <CardContent className="flex flex-row items-center justify-between gap-3 p-3 sm:p-5">
           <div className="max-w-xl">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/70 sm:text-xs sm:tracking-[0.16em]">Kesimpulan periode ini</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/85 sm:text-xs sm:tracking-[0.16em]">Kesimpulan periode ini</p>
             <h3 className="mt-1 text-lg font-bold tracking-tight sm:mt-2 sm:text-2xl">Laba bersih {formatCurrency(totalProfit)}</h3>
           </div>
           <div className="shrink-0 rounded-xl bg-white/10 px-2.5 py-2 sm:min-w-44 sm:rounded-2xl sm:px-4 sm:py-3">
@@ -193,7 +193,7 @@ export default function Reports() {
               <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Margin laba
             </div>
             <p className="mt-0.5 text-xl font-bold tabular-nums sm:mt-1 sm:text-3xl">{margin.toFixed(1)}%</p>
-            <p className="mt-0.5 text-[10px] text-white/65 sm:mt-1 sm:text-xs">{formatNumber(summary.transaction_count)} transaksi</p>
+            <p className="mt-0.5 text-[10px] text-white/80 sm:mt-1 sm:text-xs">{formatNumber(summary.transaction_count)} transaksi</p>
           </div>
         </CardContent>
       </Card>

@@ -1079,7 +1079,7 @@ export default function Products() {
         <div className="overflow-hidden rounded-xl border border-stone-200 bg-surface shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] table-fixed text-xs lg:min-w-[800px] lg:text-sm">
-              <thead className="border-b border-white/10 bg-ink text-center text-[11px] uppercase tracking-wide text-white">
+              <thead className="border-b border-b border-border bg-muted text-center text-[11px] font-semibold uppercase tracking-wide text-ink">
                 <tr>
                   <th className="w-[8%] px-0.5 py-1.5 font-semibold lg:w-[5%] lg:px-2">No.</th>
                   <th className="w-[24%] px-0.5 py-1.5 font-semibold lg:w-[23%] lg:px-2">Produk</th>
@@ -1305,7 +1305,7 @@ export default function Products() {
                     </div>
                     <div className="hidden sm:block">
                       <table className="w-full table-fixed text-xs">
-                        <thead className="bg-ink text-center text-[10px] uppercase tracking-wide text-white">
+                        <thead className="bg-muted text-center text-[10px] font-semibold uppercase tracking-wide text-ink">
                           <tr>
                             <th className="w-[9%] px-1 py-1 font-semibold">No.</th>
                             <th className="w-[19%] px-1 py-1 font-semibold">Satuan</th>
@@ -1422,9 +1422,9 @@ export default function Products() {
             onClick={() => setModal(false)}
           />
           <Card className="product-drawer absolute inset-y-0 right-0 flex w-full max-w-xl flex-col rounded-none border-y-0 border-r-0 bg-surface shadow-[-12px_0_32px_rgba(32,42,46,0.18)] sm:w-[min(92vw,640px)]">
-            <CardHeader className="relative z-10 flex-row items-center justify-between border-b-2 border-accent bg-ink px-5 py-4 text-white">
-              <CardTitle className="text-white">{editingPricesOnly ? 'Ubah Harga Jual' : editing ? 'Edit Produk' : 'Tambah Produk'}</CardTitle>
-              <Button type="button" variant="ghost" size="icon" onClick={() => setModal(false)} aria-label="Tutup panel produk" className="text-white/75 shadow-none hover:bg-white/10 hover:text-accent">
+            <CardHeader className="relative z-10 flex-row items-center justify-between border-b-2 border-accent bg-surface px-5 py-4 text-ink">
+              <CardTitle className="text-ink">{editingPricesOnly ? 'Ubah Harga Jual' : editing ? 'Edit Produk' : 'Tambah Produk'}</CardTitle>
+              <Button type="button" variant="ghost" size="icon" onClick={() => setModal(false)} aria-label="Tutup panel produk" className="text-muted-foreground shadow-none hover:bg-muted hover:text-ink">
                 <X className="h-5 w-5" />
               </Button>
             </CardHeader>
@@ -1740,8 +1740,8 @@ export default function Products() {
                 </div>
               </div>
             </CardContent>
-            <div className="flex gap-2 border-t-2 border-accent bg-ink p-4">
-              <Button variant="outline" className="flex-1 border-white/30 bg-transparent text-white hover:border-accent hover:bg-accent hover:text-ink focus-visible:ring-accent focus-visible:ring-offset-ink" onClick={() => setModal(false)}>
+            <div className="flex gap-2 border-t-2 border-accent bg-surface p-4">
+              <Button variant="outline" className="flex-1" onClick={() => setModal(false)}>
                 Batal
               </Button>
               <Button ref={saveButtonRef} className="flex-1 bg-accent text-ink shadow-[0_6px_16px_rgba(228,168,83,0.24)] hover:bg-accent/90 focus-visible:ring-accent focus-visible:ring-offset-ink" onClick={handleSave} disabled={saving}>

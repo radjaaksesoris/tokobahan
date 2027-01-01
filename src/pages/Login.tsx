@@ -75,7 +75,7 @@ export default function Login() {
   }
 
   return (
-    <div className={`login-shell relative flex min-h-dvh justify-center overflow-y-auto bg-ink px-3 py-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-6 lg:items-center lg:overflow-hidden lg:p-10 ${keyboardVisible ? 'items-start' : 'items-center'}`}>
+    <div className={`login-shell relative flex min-h-dvh justify-center overflow-y-auto bg-canvas px-3 py-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-6 lg:items-center lg:overflow-hidden lg:p-10 ${keyboardVisible ? 'items-start' : 'items-center'}`}>
       <picture className="absolute inset-0" aria-hidden="true">
         <source srcSet={`${import.meta.env.BASE_URL}login-background.webp`} type="image/webp" />
         <img
@@ -87,10 +87,10 @@ export default function Login() {
           decoding="async"
         />
       </picture>
-      <div className="absolute inset-0 bg-[linear-gradient(105deg,rgba(21,31,34,0.97)_0%,rgba(21,31,34,0.72)_42%,rgba(21,31,34,0.82)_100%)]" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[linear-gradient(105deg,rgba(255,255,255,0.94)_0%,rgba(255,255,255,0.72)_42%,rgba(255,255,255,0.85)_100%)]" aria-hidden="true" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_30%,rgba(228,168,83,0.22),transparent_24%),radial-gradient(circle_at_86%_72%,rgba(36,126,121,0.22),transparent_30%)]" aria-hidden="true" />
-      <div className="relative mx-auto grid w-full max-w-sm overflow-hidden rounded-[1.75rem] border border-white/20 bg-ink/35 shadow-[0_30px_100px_rgba(10,16,18,0.48)] backdrop-blur-sm sm:max-w-5xl lg:grid-cols-[1.05fr_0.95fr] lg:rounded-[2rem]">
-        <section className="relative hidden min-h-[560px] flex-col justify-between overflow-hidden p-10 text-white lg:flex">
+      <div className="relative mx-auto grid w-full max-w-sm overflow-hidden rounded-[1.75rem] border border-border bg-surface/70 shadow-[0_30px_100px_rgba(32,42,46,0.22)] backdrop-blur-sm sm:max-w-5xl lg:grid-cols-[1.05fr_0.95fr] lg:rounded-[2rem]">
+        <section className="relative hidden min-h-[560px] flex-col justify-between overflow-hidden p-10 text-ink lg:flex">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-accent/30" aria-hidden="true" />
           <div className="absolute -bottom-28 -left-20 h-64 w-64 rounded-full border-[18px] border-primary/20" aria-hidden="true" />
           <div className="relative">
@@ -104,7 +104,7 @@ export default function Login() {
               />
               <div>
                 <p className="text-sm font-semibold tracking-[0.18em] text-accent">RAJA</p>
-                <p className="text-xs text-white/60">Aksesoris Konveksi</p>
+                <p className="text-xs text-muted-foreground">Aksesoris Konveksi</p>
               </div>
             </div>
             <div className="mt-24 max-w-sm">
@@ -113,20 +113,20 @@ export default function Login() {
               </p>
               <h1 className="text-5xl font-bold leading-[0.98] tracking-[-0.05em]">
                 Semua stok,
-                <span className="block text-primary-foreground">satu kendali.</span>
+                <span className="block text-primary">satu kendali.</span>
               </h1>
-              <p className="mt-6 max-w-xs text-sm leading-6 text-white/65">
+              <p className="mt-6 max-w-xs text-sm leading-6 text-muted-foreground">
                 Kelola stok, transaksi, dan laporan toko dari satu tempat.
               </p>
             </div>
           </div>
-          <div className="relative flex items-center justify-between text-xs text-white/50">
+          <div className="relative flex items-center justify-between text-xs text-muted-foreground">
             <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-accent" /> Akses aman untuk administrator</span>
             <ArrowUpRight className="h-5 w-5 text-accent" />
           </div>
         </section>
 
-        <section className={`relative overflow-hidden bg-ink px-5 text-white lg:hidden ${keyboardVisible ? 'py-3' : 'py-6'}`}>
+        <section className={`relative overflow-hidden bg-transparent px-5 text-ink lg:hidden ${keyboardVisible ? 'py-3' : 'py-6'}`}>
           <div className="absolute -right-12 -top-16 h-40 w-40 rounded-full border border-accent/30" aria-hidden="true" />
           <div className="absolute -bottom-20 -left-10 h-36 w-36 rounded-full border-[12px] border-primary/20" aria-hidden="true" />
           <div className="relative">
@@ -140,7 +140,7 @@ export default function Login() {
               />
               <div>
                 <p className="text-sm font-semibold tracking-[0.18em] text-accent">RAJA</p>
-                <p className="text-xs text-white/60">Aksesoris Konveksi</p>
+                <p className="text-xs text-muted-foreground">Aksesoris Konveksi</p>
               </div>
             </div>
             <p className={`${keyboardVisible ? 'mt-3' : 'mt-7'} flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent`}>
@@ -148,12 +148,12 @@ export default function Login() {
             </p>
             <h1 className={`${keyboardVisible ? 'text-2xl' : 'text-[2rem]'} mt-2 max-w-xs font-bold leading-[0.98] tracking-[-0.04em]`}>
               Semua stok,
-              <span className="block text-primary-foreground">satu kendali.</span>
+              <span className="block text-primary">satu kendali.</span>
             </h1>
           </div>
         </section>
 
-        <Card className="relative overflow-hidden rounded-none border-0 bg-[rgba(251,250,245,0.78)] shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_-12px_32px_rgba(32,42,46,0.1)] backdrop-blur-xl lg:rounded-none lg:bg-surface lg:shadow-none lg:backdrop-blur-none">
+        <Card className="relative overflow-hidden rounded-none border-0 bg-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_-12px_32px_rgba(32,42,46,0.1)] backdrop-blur-xl lg:rounded-none lg:bg-surface lg:shadow-none lg:backdrop-blur-none">
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 overflow-hidden opacity-80" aria-hidden="true">
             <div className="absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-primary/15 blur-2xl" />
             <div className="absolute -bottom-32 -left-20 h-56 w-56 rounded-full border-[18px] border-accent/15" />

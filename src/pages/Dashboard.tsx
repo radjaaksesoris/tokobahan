@@ -410,7 +410,7 @@ export default function Dashboard() {
       icon: ShoppingBag,
       color: 'bg-primary/15 text-primary',
       watermark: 'text-primary/10',
-      surface: 'bg-ink text-white ring-1 ring-ink',
+      surface: 'bg-surface text-ink ring-1 ring-border border-t-4 border-t-accent',
       featured: true,
       className: 'col-span-2 lg:col-span-1',
     },
@@ -448,7 +448,7 @@ export default function Dashboard() {
       <PageHeader
         title="Transaksi Hari Ini"
         subtitle={format(new Date(), 'EEEE, d MMMM yyyy', { locale: localeId })}
-        className="overflow-hidden border-b border-accent/30"
+        className="overflow-hidden"
         contentClassName="sm:items-start lg:items-end"
       >
         <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
@@ -459,7 +459,7 @@ export default function Dashboard() {
               variant="ghost"
               onClick={() => void refreshDataAndApp()}
               disabled={refreshing || !isOnline}
-              className="h-11 min-w-0 flex-1 border border-white/20 bg-white/[0.06] px-3 text-sm font-semibold text-white shadow-none hover:bg-white/10 hover:text-white lg:hidden"
+              className="h-11 min-w-0 flex-1 px-3 text-sm font-semibold shadow-none lg:hidden"
               aria-label={refreshing ? 'Sedang mengambil pembaruan data dan aplikasi' : 'Ambil pembaruan data dan aplikasi'}
               title={isOnline ? 'Ambil data terbaru dari server dan periksa pembaruan aplikasi' : 'Hubungkan perangkat ke internet'}
             >
@@ -491,12 +491,12 @@ export default function Dashboard() {
           ) : (
             <>
               <div
-                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-4 text-center text-sm font-semibold text-white lg:flex-none lg:justify-start"
+                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-muted/60 px-4 text-center text-sm font-semibold text-ink lg:flex-none lg:justify-start"
                 aria-label={`Status toko ${isOnline ? 'aktif' : 'offline'}`}
               >
                 <span className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? 'bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.15)]' : 'bg-red-400 shadow-[0_0_0_3px_rgba(248,113,113,0.15)]'}`} />
                 <span>Status toko</span>
-                {!isOnline && <span className="font-medium text-red-300">Offline</span>}
+                {!isOnline && <span className="font-medium text-destructive">Offline</span>}
               </div>
             </>
           )}
@@ -540,15 +540,15 @@ export default function Dashboard() {
           <Card key={c.title} className={`relative overflow-hidden border-0 ${c.surface} ${'className' in c ? c.className : ''} ${'featured' in c && c.featured ? 'shadow-popover' : 'shadow-card'}`}>
                 <c.icon
                   aria-hidden="true"
-                  className={`pointer-events-none absolute -right-3 -top-3 h-24 w-24 rotate-12 ${'featured' in c && c.featured ? 'text-white/[0.08]' : c.watermark}`}
+                  className={`pointer-events-none absolute -right-3 -top-3 h-24 w-24 rotate-12 ${'featured' in c && c.featured ? 'text-primary/10' : c.watermark}`}
                 />
                 <CardContent className="relative z-10 flex min-h-28 items-center gap-3 p-4">
               <div className={`rounded-xl p-2.5 ${'featured' in c && c.featured ? 'bg-accent text-ink' : c.color}`}>
                 <c.icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className={`truncate text-[11px] font-semibold uppercase tracking-[0.1em] ${'featured' in c && c.featured ? 'text-white/70' : 'text-muted-foreground'}`}>{c.title}</p>
-                <p className={`mt-0.5 truncate text-xl font-bold tracking-tight tabular-nums ${'featured' in c && c.featured ? 'text-white' : 'text-ink'}`}>
+                <p className={`truncate text-[11px] font-semibold uppercase tracking-[0.1em] ${'featured' in c && c.featured ? 'text-muted-foreground' : 'text-muted-foreground'}`}>{c.title}</p>
+                <p className={`mt-0.5 truncate text-xl font-bold tracking-tight tabular-nums ${'featured' in c && c.featured ? 'text-ink' : 'text-ink'}`}>
                   {loading ? '...' : c.value}
                 </p>
                 {'isProductCard' in c && c.isProductCard && stats.lowStock > 0 && (
@@ -620,7 +620,7 @@ export default function Dashboard() {
               <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/70">Aktivitas penjualan</p>
               <CardTitle className="-mt-1 text-lg leading-tight tracking-tight text-ink">Rincian transaksi hari ini</CardTitle>
             </div>
-            <div className="shrink-0 rounded-lg bg-ink px-2.5 py-1.5 text-right text-white shadow-[0_5px_12px_rgba(32,42,46,0.2)]">
+            <div className="shrink-0 rounded-lg bg-accent px-2.5 py-1.5 text-right text-ink shadow-sm">
               <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-accent">Total</p>
               <p className="text-xl font-bold leading-none tabular-nums">{loading ? '...' : formatNumber(stats.todayOrders)}</p>
             </div>
@@ -628,18 +628,18 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent className="relative z-10 grid grid-cols-2 gap-3 p-5 sm:grid-cols-4">
           {([
-            ['CASH', stats.todayPaymentTotals.cash, stats.todayPaymentCounts.cash, Banknote, 'border-ink bg-ink text-white'],
+            ['CASH', stats.todayPaymentTotals.cash, stats.todayPaymentCounts.cash, Banknote, 'border-accent bg-accent/15 text-ink'],
             ['KREDIT', stats.todayPaymentTotals.credit, stats.todayPaymentCounts.credit, CreditCard, 'border-border bg-muted/50 text-ink'],
             ['TRANSFER', stats.todayPaymentTotals.transfer, stats.todayPaymentCounts.transfer, ArrowLeftRight, 'border-border bg-surface text-ink'],
             ['QR', stats.todayPaymentTotals.qris, stats.todayPaymentCounts.qris, QrCode, 'border-border bg-muted/50 text-ink'],
           ] as const).map(([label, total, count, Icon, color]) => (
             <div key={label} className={`rounded-xl border border-t-2 px-4 py-3.5 ${color}`}>
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                <Icon className={`h-4 w-4 ${label === 'CASH' ? 'text-accent' : 'text-primary'}`} aria-hidden="true" />
+                <Icon className={`h-4 w-4 ${label === 'CASH' ? 'text-secondary' : 'text-primary'}`} aria-hidden="true" />
                 <p>{label}</p>
               </div>
               <p className="mt-1.5 truncate text-lg font-bold tracking-tight tabular-nums">{loading ? '...' : formatCurrency(total)}</p>
-              <p className={`mt-1 text-xs ${label === 'CASH' ? 'text-white/65' : 'text-muted-foreground'}`}>{loading ? '...' : `${formatNumber(count)} transaksi`}</p>
+              <p className={`mt-1 text-xs ${label === 'CASH' ? 'text-muted-foreground' : 'text-muted-foreground'}`}>{loading ? '...' : `${formatNumber(count)} transaksi`}</p>
             </div>
           ))}
         </CardContent>

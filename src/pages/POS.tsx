@@ -514,7 +514,7 @@ export default function POS() {
       </Button>
 
       {/* Cart - desktop */}
-      <div ref={keypadPanelRef} className="pos-cart-panel flex w-[38%] max-w-sm min-h-0 flex-col rounded-2xl border border-ink/10 bg-ink text-white shadow-[0_18px_40px_rgba(32,42,46,0.18)] lg:sticky lg:top-0 lg:h-full">
+      <div ref={keypadPanelRef} className="pos-cart-panel flex w-[38%] max-w-sm min-h-0 flex-col rounded-2xl border border-border bg-surface text-ink shadow-card lg:sticky lg:top-0 lg:h-full">
         {showKeypadPanel ? (
           <KeypadPanel
             value={search}
@@ -575,18 +575,18 @@ export default function POS() {
         <div className="modal-overlay">
           <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
             <CardContent className="p-5">
-              <div className="-mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 rounded-t-2xl bg-ink px-5 py-4 text-white">
+              <div className="-mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 rounded-t-2xl border-b-2 border-accent bg-surface px-5 py-4 text-ink">
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-lg font-semibold">{selectedProduct.name}</h3>
-                  <p className="mt-1 text-sm text-white/70">Pilih satuan & jumlah</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Pilih satuan & jumlah</p>
                 </div>
                 <div className="w-40 shrink-0 rounded-xl border border-primary/70 bg-surface/5 px-3 py-2 text-center">
-                  <p className="text-[10px] text-white/65">Sisa stok</p>
+                  <p className="text-[10px] text-muted-foreground">Sisa stok</p>
                   <p
                     className={`truncate text-sm font-bold ${
                       getAvailableStock(selectedProduct, selectedUnit) - (Number(qtyInput) || 0) <= 0
-                        ? 'text-red-400'
-                        : 'text-white'
+                        ? 'text-destructive'
+                        : 'text-ink'
                     }`}
                     title={formatAvailableStockInUnit(
                       selectedProduct,
@@ -688,16 +688,16 @@ export default function POS() {
               </div>
 
               <div className="mb-4 grid grid-cols-2 gap-2">
-                <div className="rounded-lg bg-ink p-3 text-center text-white">
-                  <p className="text-xs text-white/70">HPP</p>
-                  <p className="text-lg font-bold text-white">
+                <div className="rounded-lg border border-border bg-muted/60 p-3 text-center text-ink">
+                  <p className="text-xs text-muted-foreground">HPP</p>
+                  <p className="text-lg font-bold text-ink">
                     {selectedUnitCost === null
                       ? 'Tidak tersedia'
                       : `${formatCurrency(selectedUnitCost)} / ${UNIT_LABELS[selectedUnit] || selectedUnit}`}
                   </p>
                 </div>
-                <div className="rounded-lg bg-ink p-3 text-center text-white">
-                  <label htmlFor="sale-price" className="mb-1 block text-xs text-white/70">Harga Jual</label>
+                <div className="rounded-lg border border-border bg-muted/60 p-3 text-center text-ink">
+                  <label htmlFor="sale-price" className="mb-1 block text-xs text-muted-foreground">Harga Jual</label>
                   <Input
                     id="sale-price"
                     type="text"
@@ -729,9 +729,9 @@ export default function POS() {
                 </div>
               </div>
 
-              <div className="mb-4 rounded-lg bg-ink p-3 text-center text-white">
-                <p className="text-xs text-white/70">Total</p>
-                <p className="text-xl font-bold text-white">
+              <div className="mb-4 rounded-lg border border-border bg-primary/5 p-3 text-center text-ink">
+                <p className="text-xs text-muted-foreground">Total</p>
+                <p className="text-xl font-bold text-primary">
                   {formatCurrency((Number(salePriceInput) || 0) * (Number(qtyInput) || 0))}
                 </p>
               </div>
@@ -1080,15 +1080,15 @@ function KeypadPanel({
 }) {
   return (
     <div className="keypad-panel flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+      <div className="flex items-center justify-between border-b border-border px-4 py-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">Input manual</p>
-          <h3 className="mt-1 font-heading text-lg font-semibold text-white">Keypad Kasir</h3>
+          <h3 className="mt-1 font-heading text-lg font-semibold text-ink">Keypad Kasir</h3>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-3 text-xs font-semibold text-stone-200 transition-colors hover:bg-white/10"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-xs font-semibold text-ink transition-colors hover:bg-muted"
           aria-label="Kembali ke transaksi"
         >
           <ShoppingCart className="h-4 w-4" aria-hidden="true" />
@@ -1145,7 +1145,7 @@ function TextKeypad({
           0
         </button>
       </div>
-      <div className="space-y-2 border-t border-white/10 pt-3">
+      <div className="space-y-2 border-t border-border pt-3">
         {rows.map((row, rowIndex) => (
           <div key={rowIndex} className="flex justify-center gap-1.5">
             {row.map((key) => (
@@ -1153,7 +1153,7 @@ function TextKeypad({
                 key={key}
                 type="button"
                 onClick={() => onChange(`${value}${key}`)}
-                className="min-h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-white/10 px-1 text-sm font-semibold text-white transition-colors hover:bg-white/20 active:bg-accent active:text-ink"
+                className="min-h-10 min-w-0 flex-1 rounded-lg border border-border bg-muted/60 px-1 text-sm font-semibold text-ink transition-colors hover:bg-muted active:bg-accent active:text-ink"
               >
                 {key}
               </button>
@@ -1165,7 +1165,7 @@ function TextKeypad({
         <button
           type="button"
           onClick={() => onChange(value.slice(0, -1))}
-          className="inline-flex min-h-11 w-16 items-center justify-center rounded-lg border border-white/10 bg-white/10 text-stone-200 transition-colors hover:bg-white/20 active:bg-accent active:text-ink"
+          className="inline-flex min-h-11 w-16 items-center justify-center rounded-lg border border-border bg-muted/60 text-ink transition-colors hover:bg-muted active:bg-accent active:text-ink"
           aria-label="Hapus karakter terakhir"
         >
           <Delete className="h-5 w-5" aria-hidden="true" />
@@ -1377,18 +1377,18 @@ function CartPanel({
           items.map((item) => (
             <div
               key={`${item.product.id}-${item.unit}`}
-              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-2"
+              className="rounded-lg border border-border bg-muted/40 px-2.5 py-2"
             >
               <div className="flex justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-bold leading-tight text-white">{item.product.name}</p>
-                  <p className="mt-0.5 text-[11px] leading-tight text-stone-400">
+                  <p className="truncate text-[13px] font-bold leading-tight text-ink">{item.product.name}</p>
+                  <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
                     {UNIT_LABELS[item.unit]} × {formatCurrency(item.unit_price)}
                   </p>
                 </div>
                 <button
                   onClick={() => removeItem(item.product.id, item.unit)}
-                  className="shrink-0 p-1 text-stone-400 hover:text-red-300"
+                  className="shrink-0 p-1 text-muted-foreground hover:text-destructive"
                   aria-label={`Hapus ${item.product.name} dari keranjang`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -1397,7 +1397,7 @@ function CartPanel({
               <div className="mt-1.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1">
                   <button
-                    className="rounded-md border border-white/10 bg-white/10 p-1.5 text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-md border border-border bg-surface p-1.5 text-ink disabled:cursor-not-allowed disabled:opacity-40"
                     onClick={() => updateQuantity(item.product.id, item.unit, item.quantity - 1)}
                     aria-label={`Kurangi jumlah ${item.product.name}`}
                   >
@@ -1405,7 +1405,7 @@ function CartPanel({
                   </button>
                   <span className="w-7 text-center text-xs font-medium tabular-nums">{item.quantity}</span>
                   <button
-                    className="rounded-md border border-white/10 bg-white/10 p-1.5 text-white"
+                    className="rounded-md border border-border bg-surface p-1.5 text-ink"
                     onClick={() => updateQuantity(item.product.id, item.unit, item.quantity + 1)}
                     disabled={item.quantity >= getAvailableStock(item.product, item.unit) + item.quantity}
                     title={item.quantity >= getAvailableStock(item.product, item.unit) + item.quantity ? 'Jumlah sudah mencapai stok' : 'Tambah jumlah'}
@@ -1414,7 +1414,7 @@ function CartPanel({
                     <Plus className="h-3 w-3" />
                   </button>
                 </div>
-                <p className="text-right text-[13px] font-semibold leading-tight text-accent">
+                <p className="text-right text-[13px] font-semibold leading-tight text-primary">
                   {formatCurrency(item.line_total)}
                 </p>
               </div>
@@ -1423,11 +1423,11 @@ function CartPanel({
         )}
       </div>
 
-      <div className={`space-y-3 border-t border-white/10 p-4 ${items.length === 0 ? 'mt-auto' : ''}`}>
+      <div className={`space-y-3 border-t border-border p-4 ${items.length === 0 ? 'mt-auto' : ''}`}>
         <div className="space-y-1 text-sm">
           <div className="flex justify-between">
-            <span className="text-stone-400">Subtotal</span>
-            <span className="font-medium text-white">{formatCurrency(totals.subtotal)}</span>
+            <span className="text-muted-foreground">Subtotal</span>
+            <span className="font-medium text-ink">{formatCurrency(totals.subtotal)}</span>
           </div>
         </div>
 
@@ -1443,7 +1443,7 @@ function CartPanel({
               className={`flex-1 rounded-lg border py-2 text-xs font-medium capitalize ${
               paymentMethod === m
                   ? 'border-accent bg-accent text-ink'
-                  : 'border-white/15 text-stone-300 hover:border-white/30'
+                  : 'border-border bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-ink'
               }`}
             >
               {PAYMENT_METHOD_LABELS[m]}
@@ -1489,20 +1489,20 @@ function CartPanel({
                   }
                 }
               }}
-              className={`border-white/15 bg-white/10 text-white placeholder:text-stone-400 focus:border-accent focus:ring-accent/20 ${
+              className={`border-border bg-surface text-ink placeholder:text-muted-foreground focus:border-accent focus:ring-accent/20 ${
                 customerNameNeedsAttention
                   ? 'border-accent focus:border-accent focus:ring-accent/40 motion-safe:animate-pulse'
                   : ''
               }`}
             />
             {customerNameFocused && customerName.trim() && customerSuggestions.length > 0 && (
-              <div className="absolute inset-x-0 bottom-full z-20 mb-1 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-ink p-1 shadow-lg">
+              <div className="absolute inset-x-0 bottom-full z-20 mb-1 max-h-40 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg">
                 {customerSuggestions.map((customer, index) => (
                   <button
                     key={customer.id}
                     type="button"
-                    className={`block w-full rounded-lg px-3 py-2 text-left text-sm text-white transition-colors ${
-                      activeCustomerIndex === index ? 'bg-white/15' : 'hover:bg-white/10'
+                    className={`block w-full rounded-lg px-3 py-2 text-left text-sm text-ink transition-colors ${
+                      activeCustomerIndex === index ? 'bg-muted' : 'hover:bg-muted/60'
                     }`}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => {

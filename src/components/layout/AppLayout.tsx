@@ -114,12 +114,12 @@ export function AppLayout() {
       {/* Sidebar */}
       <aside
         className={cn(
-          'pos-mobile-nav fixed inset-x-0 bottom-0 z-50 flex h-auto flex-col border-t border-white/10 bg-ink text-white transition-all duration-300 lg:sticky lg:top-0 lg:h-dvh lg:max-h-dvh lg:w-56 lg:shrink-0 lg:translate-x-0 lg:border-t-0',
+          'pos-mobile-nav fixed inset-x-0 bottom-0 z-50 flex h-auto flex-col border-t border-border bg-surface text-ink shadow-[0_-1px_0_rgba(32,42,46,0.06)] transition-all duration-300 lg:sticky lg:top-0 lg:h-dvh lg:max-h-dvh lg:w-56 lg:shrink-0 lg:translate-x-0 lg:border-t-0',
           isPosRoute && 'is-pos-route',
           sidebarOpen ? 'translate-x-0' : 'translate-x-0 lg:-translate-x-full lg:w-0 lg:overflow-hidden'
         )}
       >
-        <div className="hidden h-[5.5rem] items-center gap-3 border-b border-white/10 px-4 lg:flex">
+        <div className="hidden h-[5.5rem] items-center gap-3 border-b border-border px-4 lg:flex">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-ink shadow-[0_0_0_4px_rgba(228,168,83,0.14)]">
             <img
               src={`${import.meta.env.BASE_URL}icon-96.png`}
@@ -132,7 +132,7 @@ export function AppLayout() {
           <div className="min-w-0">
             <p className="truncate whitespace-nowrap text-[0.82rem] font-semibold tracking-tight">RAJA AKSESORIS</p>
             <p className="mt-0.5 whitespace-nowrap text-[0.56rem] font-medium uppercase tracking-[0.12em] text-accent">Aksesoris konveksi</p>
-            <p className="mt-0.5 whitespace-nowrap text-[0.5rem] leading-none tracking-[0.08em] text-white/55">Versi 1.0.0</p>
+            <p className="mt-0.5 whitespace-nowrap text-[0.5rem] leading-none tracking-[0.08em] text-muted-foreground">Versi 1.0.0</p>
           </div>
         </div>
 
@@ -146,12 +146,12 @@ export function AppLayout() {
               onFocus={() => preloadPageChunk(item.to)}
               className={({ isActive }) =>
                 cn(
-                  'group relative flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[0.62rem] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ink lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl lg:px-4 lg:py-3.5 lg:text-sm',
+                  'group relative flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[0.62rem] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl lg:px-4 lg:py-3.5 lg:text-sm',
                   item.className,
                   item.to === '/pos' && 'hidden lg:flex',
                   isActive
                     ? 'bg-accent text-ink shadow-[0_8px_20px_rgba(228,168,83,0.16)]'
-                    : 'text-stone-300 hover:bg-white/10 hover:text-accent lg:bg-white/[0.04] lg:hover:bg-accent/10'
+                    : 'text-muted-foreground hover:bg-muted hover:text-primary lg:bg-transparent lg:hover:bg-primary/5'
                 )
               }
             >
@@ -172,7 +172,7 @@ export function AppLayout() {
           ))}
         </nav>
 
-        <div className="hidden border-t border-white/10 p-4 lg:block">
+        <div className="hidden border-t border-border p-4 lg:block">
           <div className="mb-4 rounded-xl bg-accent px-3 py-2.5 text-ink">
             <p className="mb-1 text-center text-[10px] font-bold uppercase tracking-[0.16em]">Hari & tanggal</p>
             <CurrentDate
@@ -183,7 +183,7 @@ export function AppLayout() {
           <Button
             variant="ghost"
             size="icon"
-            className="mt-2 w-full border border-white/20 text-stone-300 shadow-none hover:bg-white/10 hover:text-white"
+            className="mt-2 w-full shadow-none"
             onClick={() => setSidebarOpen(false)}
             aria-label="Sembunyikan navbar"
             title="Sembunyikan navbar"
