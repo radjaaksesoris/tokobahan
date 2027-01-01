@@ -103,12 +103,12 @@ export default function Login() {
                 className="h-12 w-12 rounded-2xl object-cover ring-4 ring-accent/20"
               />
               <div>
-                <p className="text-sm font-semibold tracking-[0.18em] text-accent">RAJA</p>
+                <p className="text-sm font-semibold tracking-[0.18em] text-secondary">RAJA</p>
                 <p className="text-xs text-muted-foreground">Aksesoris Konveksi</p>
               </div>
             </div>
             <div className="mt-24 max-w-sm">
-              <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+              <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
                 <Sparkles className="h-4 w-4" /> Ruang kendali toko
               </p>
               <h1 className="text-5xl font-bold leading-[0.98] tracking-[-0.05em]">
@@ -121,8 +121,8 @@ export default function Login() {
             </div>
           </div>
           <div className="relative flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-accent" /> Akses aman untuk administrator</span>
-            <ArrowUpRight className="h-5 w-5 text-accent" />
+            <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-secondary" /> Akses aman untuk administrator</span>
+            <ArrowUpRight className="h-5 w-5 text-secondary" />
           </div>
         </section>
 
@@ -139,11 +139,11 @@ export default function Login() {
                 className="h-10 w-10 rounded-xl object-cover ring-4 ring-accent/20"
               />
               <div>
-                <p className="text-sm font-semibold tracking-[0.18em] text-accent">RAJA</p>
+                <p className="text-sm font-semibold tracking-[0.18em] text-secondary">RAJA</p>
                 <p className="text-xs text-muted-foreground">Aksesoris Konveksi</p>
               </div>
             </div>
-            <p className={`${keyboardVisible ? 'mt-3' : 'mt-7'} flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent`}>
+            <p className={`${keyboardVisible ? 'mt-3' : 'mt-7'} flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-secondary`}>
               <Sparkles className="h-3.5 w-3.5" /> Ruang kendali toko
             </p>
             <h1 className={`${keyboardVisible ? 'text-2xl' : 'text-[2rem]'} mt-2 max-w-xs font-bold leading-[0.98] tracking-[-0.04em]`}>
@@ -157,7 +157,7 @@ export default function Login() {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 overflow-hidden opacity-80" aria-hidden="true">
             <div className="absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-primary/15 blur-2xl" />
             <div className="absolute -bottom-32 -left-20 h-56 w-56 rounded-full border-[18px] border-accent/15" />
-            <div className="absolute inset-x-0 bottom-0 h-36 bg-[linear-gradient(rgba(64,87,55,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(64,87,55,0.06)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_top,black,transparent)]" />
+            <div className="absolute inset-x-0 bottom-0 h-36 bg-[linear-gradient(rgba(180,83,9,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(180,83,9,0.07)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_top,black,transparent)]" />
           </div>
           <CardHeader className={`relative z-10 items-center text-center lg:items-start lg:text-left ${keyboardVisible ? 'pb-0 pt-3' : 'pb-1 pt-5'}`}>
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">Selamat datang kembali</p>

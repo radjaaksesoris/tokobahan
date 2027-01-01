@@ -465,12 +465,12 @@ export default function POS() {
         </div>
         <div className="mb-2 flex gap-2 lg:mb-3">
           <div ref={searchFilterRef} className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/85" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={searchInputRef}
               aria-label="Cari produk, SKU, atau barcode"
               placeholder="Cari produk / SKU / barcode..."
-              className="border-ink bg-ink pl-9 pr-10 text-white placeholder:text-white/70 focus:border-accent focus:ring-accent/30"
+              className="border-border bg-surface pl-9 pr-10 text-ink placeholder:text-muted-foreground focus:border-accent focus:ring-accent/30"
               value={search}
               onClick={openSearchKeypad}
               onChange={(e) => {
@@ -484,7 +484,7 @@ export default function POS() {
                 type="button"
                 aria-label="Reset pencarian"
                 onClick={clearSearch}
-                className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+                className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1082,7 +1082,7 @@ function KeypadPanel({
     <div className="keypad-panel flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b border-border px-4 py-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">Input manual</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-secondary">Input manual</p>
           <h3 className="mt-1 font-heading text-lg font-semibold text-ink">Keypad Kasir</h3>
         </div>
         <button
@@ -1228,14 +1228,14 @@ const ProductCatalog = memo(function ProductCatalog({
                 onClick={() => onSelectProduct(product)}
                 className={`group flex min-h-12 items-center gap-1.5 rounded-xl border p-1.5 text-left transition-all duration-200 lg:min-h-14 lg:gap-2 lg:p-2 ${
                   activeProductIndex === index
-                    ? 'border-primary bg-primary/10 ring-2 ring-primary/30 shadow-[0_0_0_1px_rgba(64,87,55,0.18)]'
+                    ? 'border-primary bg-primary/10 ring-2 ring-primary/30 shadow-[0_0_0_1px_rgba(180,83,9,0.18)]'
                     : zebraRow
                       ? 'border-border bg-muted/50'
                       : 'border-border bg-surface'
                 } ${
                   availableStock <= 0
                     ? 'cursor-not-allowed opacity-60'
-                    : 'hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/5 hover:shadow-[0_12px_24px_rgba(64,87,55,0.12)] active:scale-[0.98]'
+                    : 'hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/5 hover:shadow-[0_12px_24px_rgba(180,83,9,0.12)] active:scale-[0.98]'
                 }`}
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-accent transition-colors group-hover:bg-ink/90 lg:h-9 lg:w-9">
