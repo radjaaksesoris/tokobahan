@@ -770,9 +770,9 @@ export default function Settlements() {
             </div>
             <div className="mt-3 border-t border-border pt-2">
               <p className="mb-2 font-semibold text-ink">Rincian item</p>
-              <ul className="divide-y divide-border/70 sm:hidden">
+              <ul className="divide-y divide-border/70 rounded-lg border border-border/70 bg-surface/70 px-3 sm:hidden">
                 {debt.items.map((item, index) => (
-                  <li key={`${debt.id}-item-mobile-${index}`} className="py-2">
+                  <li key={`${debt.id}-item-mobile-${index}`} className="py-2.5">
                     <p className="flex items-start gap-2 font-medium text-ink">
                       {tab === 'vendor' && item.batchId && (
                         <input
@@ -796,11 +796,20 @@ export default function Settlements() {
                       )}
                       <span className="min-w-0">{item.name}</span>
                     </p>
-                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                      <span>Jumlah <strong className="font-medium text-ink">{item.quantity} {UNIT_LABELS[item.unit] || item.unit}</strong></span>
-                      <span>Harga <strong className="font-medium text-ink">{formatCurrency(item.unitPrice)}</strong></span>
-                      <span>Subtotal <strong className="font-semibold text-ink">{formatCurrency(item.subtotal)}</strong></span>
-                    </p>
+                    <dl className="mt-1.5 grid grid-cols-3 gap-2 text-xs">
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Jumlah</dt>
+                        <dd className="mt-0.5 truncate font-medium text-ink">{item.quantity} {UNIT_LABELS[item.unit] || item.unit}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Harga</dt>
+                        <dd className="mt-0.5 truncate font-medium text-ink">{formatCurrency(item.unitPrice)}</dd>
+                      </div>
+                      <div className="min-w-0 text-right">
+                        <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Subtotal</dt>
+                        <dd className="mt-0.5 truncate font-semibold text-primary">{formatCurrency(item.subtotal)}</dd>
+                      </div>
+                    </dl>
                   </li>
                 ))}
               </ul>
