@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Card, CardContent } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { LoadingDots } from '@/components/ui/LoadingDots'
 import { formatCurrency, formatNumber } from '@/lib/utils'
 import { format, startOfDay, endOfDay, subDays, startOfMonth, endOfMonth, startOfYear, endOfYear } from 'date-fns'
 import { id as localeId } from 'date-fns/locale'
@@ -120,31 +123,27 @@ export default function Reports() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-7">
-      <div className="page-header sticky top-[-1rem] z-30 -mx-4 -mt-4 flex flex-col gap-4 bg-ink px-4 py-4 text-white shadow-[0_3px_0_rgba(32,42,46,0.2)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 sm:flex-row sm:items-end sm:justify-between sm:px-5 lg:top-[-2rem] lg:-mx-8 lg:-mt-8 lg:px-8 lg:py-5">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight text-white">Laporan laba rugi</h2>
-          <p className="mt-1 text-sm text-accent">
-            {cachedAt && dataSource === 'local'
-              ? `Snapshot lokal · dibuat ${format(new Date(cachedAt), 'dd MMM yyyy HH:mm', { locale: localeId })}`
-              : 'Laporan · Memuat...'}
-          </p>
-        </div>
+      <PageHeader
+        title="Laporan laba rugi"
+        subtitle={cachedAt && dataSource === 'local'
+          ? `Snapshot lokal · dibuat ${format(new Date(cachedAt), 'dd MMM yyyy HH:mm', { locale: localeId })}`
+          : (<span className="inline-flex items-center gap-2">Laporan <LoadingDots className="text-accent" dotClassName="h-1.5 w-1.5" /></span>)}
+        actions={(
         <div className="flex gap-1 rounded-xl border border-border bg-surface p-1">
           {periods.map((p) => (
-            <button
+            <Button
               key={p.key}
+              type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setPeriod(p.key)
                 setSelectedDate('')
               }}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                period === p.key
-                  ? 'bg-ink text-white'
-                  : 'text-muted-foreground hover:bg-muted'
-              }`}
+              className={`rounded-lg px-3 ${period === p.key ? 'bg-ink text-white hover:bg-ink hover:text-white' : 'text-muted-foreground'}`}
             >
               {p.label}
-            </button>
+            </Button>
           ))}
           <div className="relative ml-1 flex h-9 min-w-[7.5rem] items-center rounded-md border border-border bg-surface">
             <Calendar className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted-foreground" />
@@ -163,24 +162,27 @@ export default function Reports() {
               title="Pilih tanggal laporan"
             />
             {selectedDate && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={() => {
                   setSelectedDate('')
                   setPeriod('today')
                 }}
-                className="absolute right-1.5 rounded p-1 text-muted-foreground hover:bg-muted hover:text-ink"
+                className="absolute right-1.5 h-6 w-6"
                 aria-label="Hapus filter tanggal"
               >
                 <X className="h-3.5 w-3.5" />
-              </button>
+              </Button>
             )}
           </div>
         </div>
-      </div>
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        )}
+      />
+      {error && <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
-      <Card className="overflow-hidden border-primary/15 bg-primary text-white shadow-[0_16px_32px_rgba(64,87,55,0.16)]">
+      <Card className="overflow-hidden border-primary/15 bg-primary text-white shadow-popover">
         <CardContent className="flex flex-row items-center justify-between gap-3 p-3 sm:p-5">
           <div className="max-w-xl">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/70 sm:text-xs sm:tracking-[0.16em]">Kesimpulan periode ini</p>

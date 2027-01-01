@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Card, CardContent } from '@/components/ui/Card'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { LoadingDots } from '@/components/ui/LoadingDots'
 import { formatCurrency } from '@/lib/utils'
 import { UNIT_LABELS } from '@/types'
 import { toast } from 'sonner'
@@ -552,11 +554,8 @@ export default function Settlements() {
   }
 
   return <div className="space-y-4">
-    <header className="page-header sticky top-[-1rem] z-30 -mx-4 -mt-4 flex flex-col gap-4 bg-ink px-4 py-4 text-white shadow-[0_3px_0_rgba(32,42,46,0.2)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-[-2rem] lg:-mx-8 lg:-mt-8 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:py-5">
-      <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">Pelunasan Hutang</h1>
-        <p className="mt-1 text-sm text-accent">Catat pembayaran bertahap untuk vendor dan pelanggan.</p>
-      </div>
+    <PageHeader title="Pelunasan Hutang" subtitle="Catat pembayaran bertahap untuk vendor dan pelanggan." actions={(
+      <>
       {(tab === 'vendor-history' || tab === 'customer-history') && (
         <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
           <div className="relative min-w-0 sm:w-64">
@@ -599,7 +598,8 @@ export default function Settlements() {
           </label>
         </div>
       )}
-    </header>
+      </>
+    )} />
     <div className="grid gap-3 lg:grid-cols-2">
       <section className="rounded-2xl border border-border bg-surface p-2.5 shadow-sm">
         <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Hutang yang harus dibayar</p>
@@ -643,7 +643,7 @@ export default function Settlements() {
         )}
       </div>
     )}
-    {loading ? <p className="text-sm text-muted-foreground">Memuat data...</p> : tab === 'vendor-history' ? (
+    {loading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><span>Memuat data</span><LoadingDots /></p> : tab === 'vendor-history' ? (
       filteredVendorPaymentHistory.length === 0 ? <Card className="border-border bg-surface"><CardContent className="p-6 text-center text-sm text-ink">Belum ada riwayat pembayaran vendor.</CardContent></Card> : (
         <Card className="border-border bg-surface"><CardContent className="p-3">
           <div className="max-h-[calc(100dvh-22rem)] overflow-auto border-t border-border">
@@ -841,7 +841,7 @@ export default function Settlements() {
       </div>
     )}
     {pendingSettlement && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4" role="presentation" onClick={() => setPendingSettlement(null)}>
+      <div className="modal-overlay items-center p-4" role="presentation" onClick={() => setPendingSettlement(null)}>
         <div
           className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-2xl"
           role="dialog"
@@ -953,7 +953,7 @@ function SettlementReceiptPreview({
 
   return (
     <>
-      <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4 print:hidden">
+      <div className="modal-overlay modal-overlay--raised print:hidden">
         <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
           <CardContent className="space-y-4 p-5">
             <div>

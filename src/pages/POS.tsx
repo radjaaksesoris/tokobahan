@@ -446,19 +446,22 @@ export default function POS() {
 
   return (
     <div className="mobile-page-background mx-auto flex min-h-[calc(100dvh-5rem)] h-[calc(100dvh-5rem)] max-w-[1440px] flex-row gap-3 pt-2 lg:min-h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-4rem)] lg:gap-4 lg:pt-0">
+      <h1 className="sr-only">Kasir</h1>
       {/* Product list */}
       <div className="flex flex-1 flex-col min-h-0">
         <div className="mb-1 flex justify-end lg:hidden">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => navigate('/dashboard')}
-            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-xs font-semibold text-ink transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:min-h-10 lg:gap-2 lg:px-3"
+            className="min-h-9 shrink-0 px-2.5 text-xs font-semibold lg:min-h-10 lg:px-3"
             aria-label="Kembali ke Dashboard"
             title="Kembali ke Dashboard"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Dashboard</span>
-          </button>
+          </Button>
         </div>
         <div className="mb-2 flex gap-2 lg:mb-3">
           <div ref={searchFilterRef} className="relative flex-1">
@@ -545,9 +548,9 @@ export default function POS() {
         <div className="fixed inset-0 z-50 flex flex-col bg-surface lg:hidden">
           <div className="flex h-14 items-center justify-between border-b px-4">
             <h3 className="font-semibold">Keranjang</h3>
-            <button type="button" aria-label="Tutup keranjang" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted" onClick={() => setShowCart(false)}>
+            <Button type="button" variant="ghost" size="icon" aria-label="Tutup keranjang" onClick={() => setShowCart(false)}>
               <X className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
           <CartPanel
             items={items}
@@ -569,7 +572,7 @@ export default function POS() {
 
       {/* Unit selector modal */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center">
+        <div className="modal-overlay">
           <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
             <CardContent className="p-5">
               <div className="-mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 rounded-t-2xl bg-ink px-5 py-4 text-white">
@@ -751,7 +754,7 @@ export default function POS() {
         </div>
       )}
       {showPaymentModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center">
+        <div className="modal-overlay">
           <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
             <CardContent className="p-5">
               <div className="mb-4">
@@ -930,7 +933,7 @@ function ReceiptPreview({
   return (
     <>
       {(!autoPrint || autoPrintFailed) && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4 print:hidden">
+        <div className="modal-overlay modal-overlay--raised print:hidden">
         <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
           <CardContent className="space-y-4 p-5">
             <div>

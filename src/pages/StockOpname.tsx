@@ -3,6 +3,8 @@ import { readOperationalSnapshot, updateOperationalSnapshot } from '@/lib/offlin
 import { readOperationalTable } from '@/lib/offlineOperationalRepository'
 import { reconcileStockBatches, type StockBatch } from '@/lib/stockOpname'
 import { Card, CardContent } from '@/components/ui/Card'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { LoadingDots } from '@/components/ui/LoadingDots'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import type { Product } from '@/types'
@@ -172,10 +174,7 @@ export default function StockOpname({ embedded = false }: { embedded?: boolean }
   return (
     <div className={embedded ? 'w-full space-y-4' : 'mx-auto max-w-[1440px] space-y-6'}>
       {!embedded && (
-        <header className="page-header sticky top-[-1rem] z-30 -mx-4 -mt-4 border-b border-ink/10 bg-ink px-4 py-4 text-white shadow-[0_3px_0_rgba(32,42,46,0.2)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-[-2rem] lg:-mx-8 lg:px-8 lg:py-5">
-          <h1 className="text-3xl font-bold tracking-tight text-white">Stok Opname</h1>
-          <p className="mt-1 text-sm text-accent">Sesuaikan stok sistem berdasarkan hasil penghitungan fisik.</p>
-        </header>
+        <PageHeader title="Stok Opname" subtitle="Sesuaikan stok sistem berdasarkan hasil penghitungan fisik." className="border-b border-ink/10" />
       )}
       <div className="relative">
         <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${embedded ? 'text-muted-foreground' : 'text-white/85'}`} aria-hidden="true" />
@@ -193,7 +192,7 @@ export default function StockOpname({ embedded = false }: { embedded?: boolean }
             : 'border-ink bg-ink pl-9 text-white placeholder:text-white/70 focus:border-accent focus:ring-accent/30'}
         />
       </div>
-      {loading ? <p className="text-sm text-muted-foreground">Memuat produk...</p> : (
+      {loading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><span>Memuat produk</span><LoadingDots /></p> : (
         <div className="grid gap-3">
           {pageProducts.map((product) => (
             <Card key={product.id}>

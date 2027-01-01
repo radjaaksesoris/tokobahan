@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { formatCurrency, formatNumber } from '@/lib/utils'
 import { formatMixedStockQuantity } from '@/lib/productUnits'
 import type { ProductPrice } from '@/types'
@@ -406,8 +408,8 @@ export default function Dashboard() {
       title: 'Uang Diterima Hari Ini',
       value: formatCurrency(stats.todaySales),
       icon: ShoppingBag,
-      color: 'bg-[#dce6d5] text-[#344b2f]',
-      watermark: 'text-[#526b49]/[0.12]',
+      color: 'bg-primary/15 text-primary',
+      watermark: 'text-primary/10',
       surface: 'bg-ink text-white ring-1 ring-ink',
       featured: true,
       className: 'col-span-2 lg:col-span-1',
@@ -416,16 +418,16 @@ export default function Dashboard() {
       title: 'Nilai Transaksi Hari Ini',
       value: formatCurrency(stats.todayTransactionValue),
       icon: DollarSign,
-      color: 'bg-[#d8e2d0] text-[#344b2f]',
-      watermark: 'text-[#526b49]/[0.12]',
+      color: 'bg-primary/10 text-primary',
+      watermark: 'text-primary/10',
       surface: 'bg-surface/95 ring-1 ring-border',
     },
     {
       title: 'Laba Bersih Hari Ini',
       value: formatCurrency(stats.todayProfit),
       icon: TrendingUp,
-      color: 'bg-[#e2e9d8] text-[#3d5035]',
-      watermark: 'text-[#526b49]/[0.12]',
+      color: 'bg-primary/10 text-primary',
+      watermark: 'text-primary/10',
       surface: 'bg-muted/50 ring-1 ring-border',
       className: 'lg:hidden',
     },
@@ -433,8 +435,8 @@ export default function Dashboard() {
       title: 'Produk Aktif',
       value: formatNumber(stats.totalProducts),
       icon: Package,
-      color: 'bg-[#d5dfcc] text-[#344b2f]',
-      watermark: 'text-[#526b49]/[0.12]',
+      color: 'bg-primary/15 text-primary',
+      watermark: 'text-primary/10',
       surface: 'bg-surface/95 ring-1 ring-border',
       isProductCard: true,
       className: 'col-span-2 lg:col-span-1',
@@ -443,25 +445,27 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5">
-      <div className="page-header sticky top-[-1rem] z-30 -mx-4 -mt-4 flex flex-col gap-4 overflow-hidden border-b border-accent/30 bg-ink px-4 py-4 text-white shadow-[0_8px_24px_rgba(32,42,46,0.16)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 sm:flex-row sm:items-start sm:justify-between sm:px-5 lg:top-[-2rem] lg:-mx-8 lg:-mt-8 lg:items-end lg:px-8 lg:py-5">
+      <PageHeader
+        title="Transaksi Hari Ini"
+        subtitle={format(new Date(), 'EEEE, d MMMM yyyy', { locale: localeId })}
+        className="overflow-hidden border-b border-accent/30"
+        contentClassName="sm:items-start lg:items-end"
+      >
         <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-white">Transaksi Hari Ini</h2>
-          <p className="mt-1 text-sm font-medium text-white/65">{format(new Date(), 'EEEE, d MMMM yyyy', { locale: localeId })}</p>
-        </div>
-        <div className="mx-auto flex w-full max-w-md flex-wrap justify-center gap-2 lg:mx-0 lg:w-auto lg:max-w-none lg:flex-nowrap">
+        <div className="flex w-full flex-wrap justify-center gap-2 sm:absolute sm:right-5 sm:top-4 sm:w-auto sm:max-w-md sm:justify-end lg:right-8 lg:top-5">
           {isMobileDevice() && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={() => void refreshDataAndApp()}
               disabled={refreshing || !isOnline}
-              className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-ink px-3 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 lg:hidden"
+              className="min-w-0 flex-1 border border-white/20 bg-white/[0.06] px-3 py-3 text-sm font-semibold text-white shadow-none hover:bg-white/10 hover:text-white lg:hidden"
               aria-label={refreshing ? 'Sedang mengambil pembaruan data dan aplikasi' : 'Ambil pembaruan data dan aplikasi'}
               title={isOnline ? 'Ambil data terbaru dari server dan periksa pembaruan aplikasi' : 'Hubungkan perangkat ke internet'}
             >
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
               {refreshing ? 'Mengambil pembaruan...' : 'Refresh / Perbarui'}
-            </button>
+            </Button>
           )}
           {syncReminderVisible ? (
             <div
@@ -499,10 +503,10 @@ export default function Dashboard() {
             </>
           )}
         </div>
-      </div>
+      </PageHeader>
 
       {error && (
-        <Card className="border-amber-200 bg-amber-50">
+        <Card className="border-accent/40 bg-accent/10">
           <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold text-ink">
@@ -512,22 +516,21 @@ export default function Dashboard() {
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               {snapshotMissing && (
-                <button
+                <Button
                   type="button"
                   onClick={() => void initializeDashboardData()}
                   disabled={refreshing}
-                  className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
                 >
                   {refreshing ? 'Menyiapkan...' : 'Siapkan data lokal'}
-                </button>
+                </Button>
               )}
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => navigate('/settings')}
-                className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-ink hover:bg-stone-50"
               >
                 Buka Pengaturan
-              </button>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -536,7 +539,7 @@ export default function Dashboard() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {cards.map((c) => (
-          <Card key={c.title} className={`relative overflow-hidden border-0 ${c.surface} ${'className' in c ? c.className : ''} ${'featured' in c && c.featured ? 'shadow-[0_12px_28px_rgba(64,87,55,0.18)]' : 'shadow-[0_8px_24px_rgba(32,42,46,0.05)]'}`}>
+          <Card key={c.title} className={`relative overflow-hidden border-0 ${c.surface} ${'className' in c ? c.className : ''} ${'featured' in c && c.featured ? 'shadow-popover' : 'shadow-card'}`}>
                 <c.icon
                   aria-hidden="true"
                   className={`pointer-events-none absolute -right-3 -top-3 h-24 w-24 rotate-12 ${'featured' in c && c.featured ? 'text-white/[0.08]' : c.watermark}`}
@@ -552,23 +555,27 @@ export default function Dashboard() {
                 </p>
                 {'isProductCard' in c && c.isProductCard && stats.lowStock > 0 && (
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <button
+                    <Button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 underline-offset-2 hover:underline"
+                      variant="ghost"
+                      size="sm"
+                      className="h-auto gap-1.5 px-0 text-xs font-semibold text-amber-800 shadow-none hover:bg-transparent hover:text-amber-700 hover:underline"
                       aria-label={`Lihat ${stats.lowStock} produk dengan stok menipis`}
                       onClick={() => setShowLowStockModal(true)}
                     >
                       <PackageSearch className="h-3.5 w-3.5" aria-hidden="true" />
                       Stok menipis: {formatNumber(stats.lowStock)} produk
-                    </button>
+                    </Button>
                     {notificationPermission === 'default' && (
-                      <button
+                      <Button
                         type="button"
-                        className="text-xs font-semibold text-primary underline-offset-2 hover:underline"
+                        variant="ghost"
+                        size="sm"
+                        className="h-auto px-0 text-xs font-semibold text-primary shadow-none hover:bg-transparent hover:underline"
                         onClick={enableStockNotifications}
                       >
                         Aktifkan notifikasi
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -578,7 +585,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <Card className="relative overflow-hidden border-0 bg-surface/95 shadow-[0_12px_32px_rgba(32,42,46,0.06)]">
+      <Card className="relative overflow-hidden border-0 bg-surface/95 shadow-card">
         <CardHeader className="gap-0 border-b border-ink/15 bg-accent px-5 pb-4 text-ink">
           <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/70">Arus pembayaran</p>
           <CardTitle className="-mt-1 text-lg leading-tight tracking-tight text-ink">Penerimaan pelanggan hari ini</CardTitle>
@@ -607,8 +614,8 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      <Card className="relative overflow-hidden border-0 bg-surface/95 shadow-[0_12px_32px_rgba(32,42,46,0.06)]">
-        <DollarSign aria-hidden="true" className="pointer-events-none absolute -right-3 -top-3 h-24 w-24 -rotate-12 text-[#657b52]/[0.08]" />
+      <Card className="relative overflow-hidden border-0 bg-surface/95 shadow-card">
+        <DollarSign aria-hidden="true" className="pointer-events-none absolute -right-3 -top-3 h-24 w-24 -rotate-12 text-primary/10" />
         <CardHeader className="relative z-10 gap-0 border-b border-ink/15 bg-accent px-5 pb-4">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -642,7 +649,7 @@ export default function Dashboard() {
 
       {showLowStockModal && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
+          className="modal-overlay"
           role="presentation"
           onClick={() => setShowLowStockModal(false)}
         >
@@ -658,17 +665,18 @@ export default function Dashboard() {
                 <CardTitle id="low-stock-modal-title">Stok Menipis</CardTitle>
                 <p className="mt-1 text-sm text-muted-foreground">{lowStockProducts.length} produk perlu segera direstock.</p>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={() => setShowLowStockModal(false)}
                 aria-label="Tutup daftar stok menipis"
-                className="rounded-lg p-2 text-muted-foreground hover:bg-slate-100 hover:text-ink"
               >
                 <X className="h-5 w-5" />
-              </button>
+              </Button>
             </CardHeader>
             <CardContent className="overflow-y-auto p-0">
-              <ul className="divide-y divide-stone-200">
+              <ul className="divide-y divide-border">
                 {lowStockProducts.map((product) => (
                   <li key={product.id} className="flex items-center justify-between gap-4 px-6 py-4">
                     <span className="min-w-0 truncate font-medium text-ink/90">{product.name}</span>

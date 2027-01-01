@@ -4,7 +4,7 @@ import { ArrowLeft, PackageSearch } from 'lucide-react'
 export default function NotFound() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas px-6 py-12">
-      <div className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-stone-200/80 bg-surface p-8 shadow-[0_24px_80px_rgba(32,42,46,0.1)] sm:p-12">
+      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface p-8 shadow-modal sm:p-12">
         <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-accent/20 blur-2xl" aria-hidden="true" />
         <div className="relative">
           <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-accent">

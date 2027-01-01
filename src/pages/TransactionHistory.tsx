@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -117,9 +118,9 @@ function formatJakartaDate(value: string, pattern: string) {
 
 function TransactionTableSkeleton() {
   return (
-    <div className="overflow-hidden rounded-xl border border-stone-200 bg-surface" role="status" aria-label="Memuat riwayat transaksi">
+    <div className="overflow-hidden rounded-xl border border-border bg-surface" role="status" aria-label="Memuat riwayat transaksi">
       <span className="sr-only">Memuat riwayat transaksi...</span>
-      <div className="divide-y divide-stone-100">
+      <div className="divide-y divide-border">
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className="grid grid-cols-[2.25rem_1.1fr_1fr_1fr_1fr_2.25rem] items-center gap-2 px-2 py-3 lg:grid-cols-[3rem_1.2fr_1.4fr_1fr_1fr_3rem] lg:px-4">
             {Array.from({ length: 6 }, (_, cell) => (
@@ -131,7 +132,7 @@ function TransactionTableSkeleton() {
           </div>
         ))}
       </div>
-      <div className="flex justify-between border-t border-stone-100 p-4">
+      <div className="flex justify-between border-t border-border p-4">
         <div className="h-8 w-24 rounded-lg bg-muted" />
         <div className="h-4 w-20 rounded-full bg-muted" />
         <div className="h-8 w-24 rounded-lg bg-muted" />
@@ -717,15 +718,12 @@ export default function TransactionHistory() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6">
-      <div className="page-header sticky top-[-1rem] z-30 -mx-4 -mt-4 flex flex-col gap-4 bg-ink px-4 py-4 text-white shadow-[0_3px_0_rgba(32,42,46,0.2)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-[-2rem] lg:-mx-8 lg:-mt-8 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:py-5">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight text-white">Riwayat Transaksi</h2>
-          <p className="mt-1 text-sm text-accent">
-            {cachedAt
-              ? `Data lokal · Diperbarui ${format(new Date(cachedAt), 'dd MMM yyyy HH:mm', { locale: localeId })}`
-              : 'Data lokal · Memuat...'}
-          </p>
-        </div>
+      <PageHeader
+        title="Riwayat Transaksi"
+        subtitle={cachedAt
+          ? `Data lokal · Diperbarui ${format(new Date(cachedAt), 'dd MMM yyyy HH:mm', { locale: localeId })}`
+          : (<span className="inline-flex items-center gap-2">Data lokal <LoadingDots className="text-accent" dotClassName="h-1.5 w-1.5" /></span>)}
+        actions={(
         <div className="flex w-full items-center gap-2 sm:gap-3 lg:w-auto">
           <div className="relative min-w-0 flex-1 lg:w-80">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -797,9 +795,10 @@ export default function TransactionHistory() {
             </button>
           )}
         </div>
-      </div>
+        )}
+      />
 
-      <div className="overflow-hidden rounded-xl border border-stone-200 bg-surface shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
           {loading && !hasLoaded ? (
             <TransactionTableSkeleton />
           ) : sales.length === 0 ? (
@@ -825,7 +824,7 @@ export default function TransactionHistory() {
                   {sales.map((sale, index) => (
                     <tr
                       key={sale.history_key}
-                      className={`border-b border-stone-100 transition-colors hover:bg-primary/5 ${
+                      className={`border-b border-border transition-colors hover:bg-primary/5 ${
                         index % 2 === 0 ? 'bg-surface' : 'bg-muted/50'
                       }`}
                     >
@@ -885,7 +884,7 @@ export default function TransactionHistory() {
             </div>
           )}
           {hasLoaded && (page > 0 || hasNextPage) && (
-            <div className="flex items-center justify-between border-t border-stone-100 p-4">
+            <div className="flex items-center justify-between border-t border-border p-4">
               <button
                 className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm disabled:opacity-40"
                 disabled={page === 0}
@@ -917,9 +916,9 @@ export default function TransactionHistory() {
       </div>
 
       {selectedSale && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelectedSale(null)}>
+        <div className="modal-overlay items-center p-4" onClick={() => setSelectedSale(null)}>
           <Card className="max-h-[85vh] w-full max-w-lg overflow-auto" onClick={(event) => event.stopPropagation()}>
-            <CardHeader className="flex-row items-start justify-between border-b border-stone-100">
+            <CardHeader className="flex-row items-start justify-between border-b border-border">
               <div>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Detail transaksi</p>
                 <CardTitle className="mt-1">{selectedSale.invoice_no}</CardTitle>
@@ -927,15 +926,15 @@ export default function TransactionHistory() {
                   {formatJakartaDate(selectedSale.created_at, 'dd MMMM yyyy HH:mm')}
                 </p>
               </div>
-              <button type="button" onClick={() => setSelectedSale(null)} aria-label="Tutup detail" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted">
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
+              <Button type="button" variant="ghost" size="icon" onClick={() => setSelectedSale(null)} aria-label="Tutup detail">
+                <X className="h-5 w-5" />
+              </Button>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               {itemsLoading ? (
                 <div className="flex justify-center py-6"><LoadingDots className="text-primary" dotClassName="h-1.5 w-1.5" /></div>
               ) : (
-                <div className="divide-y divide-stone-100">
+                <div className="divide-y divide-border">
                   {items
                     .filter((item) => item.quantity - item.returned_quantity > 0)
                     .map((item) => (
@@ -953,9 +952,9 @@ export default function TransactionHistory() {
                         {item.returned_quantity >= item.quantity ? (
                           <span className="mt-1 inline-block text-xs font-semibold text-muted-foreground">Sudah diretur</span>
                         ) : (
-                          <button type="button" className="mt-1 text-xs font-semibold text-primary hover:underline" onClick={() => { setReturningItem(item); setReturnQuantity(String(item.quantity - item.returned_quantity)); setReturnReason('') }}>
+                          <Button type="button" variant="ghost" size="sm" className="mt-1 h-auto px-0 text-xs font-semibold text-primary shadow-none hover:bg-transparent hover:underline" onClick={() => { setReturningItem(item); setReturnQuantity(String(item.quantity - item.returned_quantity)); setReturnReason('') }}>
                             Retur
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -1010,7 +1009,7 @@ export default function TransactionHistory() {
               </div>
               {returningItem && (
                 <div
-                  className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
+                  className="modal-overlay modal-overlay--raised items-center p-4"
                   onPointerDown={(event) => {
                     returnBackdropPointerDown.current = event.target === event.currentTarget
                   }}
@@ -1024,21 +1023,21 @@ export default function TransactionHistory() {
                   onPointerCancel={() => { returnBackdropPointerDown.current = false }}
                 >
                   <Card className="w-full max-w-md" onClick={(event) => event.stopPropagation()}>
-                    <CardHeader className="flex-row items-start justify-between border-b border-stone-100">
+                    <CardHeader className="flex-row items-start justify-between border-b border-border">
                       <div><CardTitle>Retur item</CardTitle><p className="mt-1 text-xs text-muted-foreground">{returningItem.product_name}</p></div>
-                      <button type="button" onClick={() => setReturningItem(null)} aria-label="Tutup"><X className="h-5 w-5 text-muted-foreground" /></button>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => setReturningItem(null)} aria-label="Tutup"><X className="h-5 w-5" /></Button>
                     </CardHeader>
                     <CardContent className="space-y-4 pt-4">
                       <Input type="number" min="1" max={returningItem.quantity} step="1" value={returnQuantity} onChange={(event) => setReturnQuantity(event.target.value)} placeholder="Jumlah retur" />
                       <Input value={returnReason} onChange={(event) => setReturnReason(toTitleCase(event.target.value))} placeholder="Alasan retur" />
-                      <button type="button" className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50" disabled={returnSaving} onClick={() => void submitReturn()}>
+                      <Button type="button" className="w-full" disabled={returnSaving} onClick={() => void submitReturn()}>
                         {returnSaving ? 'Memproses...' : 'Proses retur'}
-                      </button>
+                      </Button>
                     </CardContent>
                   </Card>
                 </div>
               )}
-              <div className="border-t border-stone-200 pt-3 text-sm">
+              <div className="border-t border-border pt-3 text-sm">
                 <div className="flex justify-between"><span>Total</span><strong>{formatCurrency(Number(selectedSale.total_amount))}</strong></div>
                 <div className="mt-1 flex justify-between text-emerald-600"><span>Laba</span><strong>{formatCurrency(Number(selectedSale.total_profit))}</strong></div>
               </div>
@@ -1047,9 +1046,9 @@ export default function TransactionHistory() {
         </div>
       )}
       {editingSale && selectedSale && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={() => !editSaving && setEditingSale(false)}>
+        <div className="modal-overlay modal-overlay--raised items-center p-4" onClick={() => !editSaving && setEditingSale(false)}>
           <Card className="max-h-[90vh] w-full max-w-2xl overflow-auto" onClick={(event) => event.stopPropagation()}>
-            <CardHeader className="flex-row items-start justify-between border-b border-stone-100">
+            <CardHeader className="flex-row items-start justify-between border-b border-border">
               <div>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Koreksi transaksi</p>
                 <CardTitle className="mt-1">{selectedSale.invoice_no}</CardTitle>
@@ -1059,9 +1058,9 @@ export default function TransactionHistory() {
                     : 'Stok dan total akan dihitung ulang saat disimpan.'}
                 </p>
               </div>
-              <button type="button" onClick={() => setEditingSale(false)} disabled={editSaving} aria-label="Tutup edit transaksi" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-50">
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
+              <Button type="button" variant="ghost" size="icon" onClick={() => setEditingSale(false)} disabled={editSaving} aria-label="Tutup edit transaksi">
+                <X className="h-5 w-5" />
+              </Button>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               <div className="space-y-3">
@@ -1088,7 +1087,7 @@ export default function TransactionHistory() {
                   const prices = product ? parseProductPrices(product.prices) : []
                   const itemTotal = (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0)
                   return (
-                    <div key={item.sourceItemId || `new-${index}`} className="grid grid-cols-1 gap-2 rounded-xl border border-stone-200 p-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)] sm:items-end">
+                    <div key={item.sourceItemId || `new-${index}`} className="grid grid-cols-1 gap-2 rounded-xl border border-border p-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)] sm:items-end">
                       <label className="min-w-0 text-xs font-semibold text-muted-foreground">
                         Barang
                         <Select
@@ -1158,7 +1157,7 @@ export default function TransactionHistory() {
                           />
                         </label>
                       </div>
-                      <div className="flex items-center justify-between border-t border-stone-100 pt-2 text-sm sm:col-span-3">
+                      <div className="flex items-center justify-between border-t border-border pt-2 text-sm sm:col-span-3">
                         <span className="text-muted-foreground">Total item</span>
                         <strong className="text-ink">{formatCurrency(itemTotal)}</strong>
                       </div>
@@ -1170,23 +1169,22 @@ export default function TransactionHistory() {
                 </Button>
               </div>
               {editHasReturns ? (
-                <div className="rounded-xl border border-stone-200 px-3 py-2 text-sm text-muted-foreground">
+                <div className="rounded-xl border border-border px-3 py-2 text-sm text-muted-foreground">
                   Barang yang sudah diretur tetap tercatat dalam histori. Barang lainnya dapat dikoreksi. Metode pembayaran tetap: {PAYMENT_METHOD_LABELS[editPaymentMethod]}
                   {editCustomerName ? ` · Pelanggan: ${editCustomerName}` : ''}
                 </div>
               ) : <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-xs font-semibold text-muted-foreground">
                   Metode pembayaran
-                  <select
+                  <Select
+                    native
                     value={editPaymentMethod}
                     disabled={editSaving}
-                    onChange={(event) => setEditPaymentMethod(event.target.value as PaymentMethod)}
-                    className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm font-normal text-ink"
-                  >
-                    {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
-                  </select>
+                    onChange={(value) => setEditPaymentMethod(value as PaymentMethod)}
+                    options={Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => ({ value, label }))}
+                    className="mt-1 w-full"
+                    aria-label="Metode pembayaran"
+                  />
                 </label>
                 <label className="text-xs font-semibold text-muted-foreground">
                   Nama pelanggan{editPaymentMethod === 'credit' ? ' (wajib untuk kredit)' : ''}
@@ -1199,7 +1197,7 @@ export default function TransactionHistory() {
                   />
                 </label>
               </div>}
-              <div className="flex items-center justify-between border-t border-stone-200 pt-3">
+              <div className="flex items-center justify-between border-t border-border pt-3">
                 <span className="text-sm font-semibold text-muted-foreground">
                   Total baru
                 </span>
@@ -1232,7 +1230,7 @@ export default function TransactionHistory() {
           <div id="receipt-print-root" aria-hidden="true">
             <HistoryReceiptDocument receipt={reprint} />
           </div>
-          <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-0 print:hidden sm:items-center sm:p-4">
+          <div className="modal-overlay modal-overlay--raised print:hidden">
             <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
               <CardHeader className="flex-row items-start justify-between">
                 <div>
@@ -1240,9 +1238,9 @@ export default function TransactionHistory() {
                   <CardTitle className="mt-1">{reprint.invoiceNo}</CardTitle>
                   <p className="mt-1 text-sm text-muted-foreground">{formatCurrency(reprint.total)}</p>
                 </div>
-                <button type="button" onClick={() => setReprint(null)} aria-label="Tutup pratinjau struk">
-                  <X className="h-5 w-5 text-muted-foreground" />
-                </button>
+                <Button type="button" variant="ghost" size="icon" onClick={() => setReprint(null)} aria-label="Tutup pratinjau struk">
+                  <X className="h-5 w-5" />
+                </Button>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="receipt-preview-frame">

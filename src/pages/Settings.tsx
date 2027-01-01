@@ -36,6 +36,7 @@ import { rememberCurrentResetGeneration } from '@/lib/offlineQueueReset'
 import { resetOfflineInvoiceSequence } from '@/lib/offlineInvoice'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { UNIT_LABELS } from '@/types'
 import type { Json } from '@/types/database'
@@ -950,12 +951,14 @@ export default function Settings() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6">
-      <div className="page-header sticky top-[-1rem] z-30 flex flex-col justify-center -mx-4 -mt-4 bg-ink px-4 py-4 text-white shadow-[0_3px_0_rgba(32,42,46,0.2)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-[-2rem] lg:-mx-8 lg:-mt-8 lg:!mb-0 lg:px-8 lg:py-5">
-        <h2 className="text-3xl font-bold tracking-tight text-white">Pengaturan</h2>
-        <p className="mt-1 max-w-2xl text-sm text-accent">Kelola data dasar, stok, backup, notifikasi, dan printer aplikasi.</p>
+      <PageHeader
+        title="Pengaturan"
+        subtitle="Kelola data dasar, stok, backup, notifikasi, dan printer aplikasi."
+        className="lg:!mb-0"
+      >
         {renderTabNavigation('mt-4 -mx-1 grid w-full grid-cols-5 gap-1 pb-1 lg:hidden')}
         {renderTabNavigation('mt-4 hidden w-full grid-cols-5 gap-2 lg:grid', true)}
-      </div>
+      </PageHeader>
 
       {activeTab === 'master' && <section aria-labelledby="master-data-heading" className="space-y-3 lg:pt-3">
         <div>
@@ -1076,9 +1079,9 @@ export default function Settings() {
               {vendors.map((vendor) => (
                 <li key={vendor.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                   <span>{vendor.name}</span>
-                  <button type="button" onClick={() => void removeVendor(vendor.id)} className="rounded-lg p-2 text-muted-foreground hover:bg-red-50 hover:text-red-600" aria-label={`Hapus vendor ${vendor.name}`}>
+                  <Button type="button" variant="ghost" size="icon" onClick={() => void removeVendor(vendor.id)} className="h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label={`Hapus vendor ${vendor.name}`}>
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -1108,9 +1111,9 @@ export default function Settings() {
                     {unit.builtIn ? (
                       <span className="text-xs text-muted-foreground">Bawaan</span>
                     ) : (
-                      <button type="button" onClick={() => void removeUnit(unit.id)} className="rounded-lg p-2 text-muted-foreground hover:bg-red-50 hover:text-red-600" aria-label={`Hapus satuan ${unit.name}`}>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => void removeUnit(unit.id)} className="h-8 w-8 hover:bg-red-50 hover:text-red-600" aria-label={`Hapus satuan ${unit.name}`}>
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </Button>
                     )}
                   </li>
               ))}

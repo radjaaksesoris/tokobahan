@@ -200,14 +200,14 @@ export default function Login() {
                         else appendPinDigit(key)
                       }}
                       aria-label={key === '⌫' ? 'Hapus satu digit' : key === 'Hapus' ? 'Hapus semua digit' : `Digit ${key}`}
-                      className="h-11 rounded-xl border border-slate-200 bg-slate-50 text-lg font-semibold text-ink/85 transition-colors hover:bg-slate-100 active:bg-slate-200 disabled:opacity-50"
+                      className="h-11 rounded-xl border border-border bg-muted/50 text-lg font-semibold text-ink/85 transition-colors hover:bg-muted active:bg-muted disabled:opacity-50"
                     >
                       {key}
                     </button>
                   ))}
                 </div>
               )}
-              <Button type="submit" className="w-full shadow-[0_12px_24px_rgba(36,126,121,0.2)]" size="lg" disabled={loading}>
+              <Button type="submit" className="w-full shadow-popover" size="lg" disabled={loading}>
                 {loading ? <LoadingDots className="text-current" dotClassName="h-1.5 w-1.5" /> : 'Masuk ke dashboard'}
               </Button>
             </form>

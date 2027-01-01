@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { LoadingDots } from '@/components/ui/LoadingDots'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/store/useAuthStore'
@@ -252,11 +253,10 @@ export default function StockHistory() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6">
-      <div className="page-header sticky top-[-1rem] z-30 -mx-4 -mt-4 flex flex-col gap-4 bg-ink px-4 py-4 text-white shadow-[0_3px_0_rgba(32,42,46,0.2)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 sm:flex-row sm:items-end sm:justify-between sm:px-5 lg:top-[-2rem] lg:-mx-8 lg:-mt-8 lg:px-8 lg:py-5">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Riwayat input stok</h1>
-          <p className="mt-1 text-sm text-accent">Rekap barang yang ditambahkan ke stok berdasarkan tanggal penerimaan.</p>
-        </div>
+      <PageHeader
+        title="Riwayat input stok"
+        subtitle="Rekap barang yang ditambahkan ke stok berdasarkan tanggal penerimaan."
+        actions={(
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -289,12 +289,13 @@ export default function StockHistory() {
             aria-label="Filter vendor"
           />
           {date && (
-            <button type="button" onClick={() => { setDate(''); setPage(0); setCursorHistory([null]) }} className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted-foreground hover:bg-muted" aria-label="Hapus filter tanggal">
+            <Button type="button" variant="outline" size="icon" onClick={() => { setDate(''); setPage(0); setCursorHistory([null]) }} aria-label="Hapus filter tanggal">
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           )}
         </div>
-      </div>
+        )}
+      />
 
       <Card>
         <CardHeader>
@@ -369,16 +370,16 @@ export default function StockHistory() {
         </CardContent>
       </Card>
       {costCorrection && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="modal-overlay items-center p-4">
           <Card className="w-full max-w-lg">
             <CardHeader className="flex-row items-center justify-between border-b">
               <div>
                 <CardTitle>Koreksi HPP batch</CardTitle>
                 <p className="mt-1 text-sm text-muted-foreground">{costCorrection.product?.name || 'Produk'} · {format(new Date(costCorrection.received_at), 'dd MMM yyyy', { locale: localeId })}</p>
               </div>
-              <button type="button" onClick={() => setCostCorrection(null)} aria-label="Tutup koreksi HPP" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted">
+              <Button type="button" variant="ghost" size="icon" onClick={() => setCostCorrection(null)} aria-label="Tutup koreksi HPP">
                 <X className="h-5 w-5" />
-              </button>
+              </Button>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               <div className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">

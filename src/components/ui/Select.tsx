@@ -150,7 +150,7 @@ export function Select({
       {open && (
         <div
           className={cn(
-            'absolute left-0 z-50 mt-1 w-full overflow-hidden rounded-xl border border-border bg-surface p-0.5 shadow-[0_12px_28px_rgba(32,42,46,0.12)]',
+            'absolute left-0 z-50 mt-1 w-full overflow-hidden rounded-xl border border-border bg-surface p-0.5 shadow-popover',
             menuClassName,
           )}
         >

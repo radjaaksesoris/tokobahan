@@ -18,6 +18,7 @@ import {
 import { useAuthStore } from '@/store/useAuthStore'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { StartupLoadingScreen } from '@/components/ui/StartupLoadingScreen'
+import { Button } from '@/components/ui/Button'
 import { getPageChunkImporter } from '@/lib/pageChunks'
 import { recoverFromStaleBuild } from '@/lib/recoverFromStaleBuild'
 
@@ -73,18 +74,18 @@ class AppErrorBoundary extends Component<
 
     return (
       <div className="flex min-h-dvh items-center justify-center bg-canvas p-6">
-        <div className="w-full max-w-md rounded-2xl border border-red-200 bg-surface p-6 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-2xl border border-destructive/30 bg-surface p-6 text-center shadow-sm">
           <h2 className="text-lg font-semibold text-ink">Halaman tidak dapat ditampilkan</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Terjadi kendala saat membuka halaman. Muat ulang aplikasi untuk mencoba kembali.
           </p>
-          <button
+          <Button
             type="button"
+            className="mt-4"
             onClick={() => window.location.reload()}
-            className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
           >
             Muat ulang aplikasi
-          </button>
+          </Button>
         </div>
       </div>
     )

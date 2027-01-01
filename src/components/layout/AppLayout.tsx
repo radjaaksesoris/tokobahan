@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { cn } from '@/lib/utils'
 import { preloadPageChunk } from '@/lib/pageChunks'
 import { CurrentDate } from '@/components/layout/CurrentDate'
+import { Button } from '@/components/ui/Button'
 
 const navItems: { to: string; icon: typeof LayoutDashboard; label: string; className: string }[] = [
   { to: '/pos', icon: ShoppingCart, label: 'Kasir', className: '' },
@@ -129,7 +130,7 @@ export function AppLayout() {
             />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate whitespace-nowrap text-[0.82rem] font-semibold tracking-tight">RAJA AKSESORIS</h1>
+            <p className="truncate whitespace-nowrap text-[0.82rem] font-semibold tracking-tight">RAJA AKSESORIS</p>
             <p className="mt-0.5 whitespace-nowrap text-[0.56rem] font-medium uppercase tracking-[0.12em] text-accent">Aksesoris konveksi</p>
             <p className="mt-0.5 whitespace-nowrap text-[0.5rem] leading-none tracking-[0.08em] text-white/55">Versi 1.0.0</p>
           </div>
@@ -179,14 +180,16 @@ export function AppLayout() {
               snapshotGeneratedAt={snapshotGeneratedAt}
             />
           </div>
-          <button
-            className="mt-2 flex w-full items-center justify-center rounded-lg border border-white/20 p-2 text-stone-300 transition-colors hover:bg-white/10 hover:text-white"
+          <Button
+            variant="ghost"
+            size="icon"
+            className="mt-2 w-full border border-white/20 text-stone-300 shadow-none hover:bg-white/10 hover:text-white"
             onClick={() => setSidebarOpen(false)}
             aria-label="Sembunyikan navbar"
             title="Sembunyikan navbar"
           >
             <Menu className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
       </aside>
 
@@ -235,14 +238,16 @@ export function AppLayout() {
         </div>
       </div>
       {!sidebarOpen && (
-        <button
-          className="fixed bottom-4 left-4 z-50 hidden rounded-xl border border-border bg-surface p-2 text-muted-foreground shadow-sm transition-all hover:border-primary/30 hover:bg-primary/5 hover:text-primary active:scale-95 lg:block"
+        <Button
+          variant="outline"
+          size="icon"
+          className="fixed bottom-4 left-4 z-50 hidden shadow-sm lg:flex"
           onClick={() => setSidebarOpen(true)}
           aria-label="Tampilkan navbar"
           title="Tampilkan navbar"
         >
           <Menu className="h-5 w-5" />
-        </button>
+        </Button>
       )}
     </div>
   )

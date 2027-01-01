@@ -6,6 +6,7 @@ import { formatCurrency, formatCurrencyInput, parseCurrencyInput, toTitleCase } 
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Plus, Pencil, Trash2, X, Package, Search, ChevronLeft, ChevronRight, Boxes, History, RotateCcw } from 'lucide-react'
 import { LoadingDots } from '@/components/ui/LoadingDots'
 import { toast } from 'sonner'
@@ -910,12 +911,11 @@ export default function Products() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6">
-      <div className="page-header sticky top-[-1rem] z-30 -mx-4 -mt-4 flex flex-col gap-4 bg-ink px-4 py-4 text-white shadow-[0_3px_0_rgba(32,42,46,0.2)] sm:top-[-1.25rem] sm:-mx-5 sm:-mt-5 lg:top-[-2rem] lg:-mx-8 lg:-mt-8 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:py-5">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight text-white">Produk</h2>
-          <p className="mt-1 text-sm text-accent">Kelola katalog dan harga multi-satuan.</p>
-        </div>
-        <div className="relative z-10 flex w-full flex-row items-center gap-2 lg:w-auto lg:gap-3">
+      <PageHeader
+        title="Produk"
+        subtitle="Kelola katalog dan harga multi-satuan."
+        actions={(
+          <div className="relative z-10 flex w-full flex-row items-center gap-2 lg:w-auto lg:gap-3">
           <div className="relative min-w-0 flex-1 lg:w-72 lg:flex-none">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -956,8 +956,9 @@ export default function Products() {
             <Plus className="h-4 w-4" />
             Tambah
           </Button>
-        </div>
-      </div>
+          </div>
+        )}
+      />
       {showInactiveProducts && inactiveProducts.length > 0 && (
         <Card>
           <CardHeader className="flex-row items-center justify-between gap-3">
@@ -1011,18 +1012,19 @@ export default function Products() {
         </Card>
       )}
       {permanentDeleteTarget && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+        <div className="modal-overlay modal-overlay--raised items-center p-4">
           <Card className="w-full max-w-md">
             <CardHeader className="flex-row items-center justify-between border-b">
               <CardTitle>Hapus barang permanen</CardTitle>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="Tutup konfirmasi hapus permanen"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
                 onClick={() => setPermanentDeleteTarget(null)}
               >
                 <X className="h-5 w-5" />
-              </button>
+              </Button>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               <p className="text-sm text-muted-foreground">
@@ -1151,16 +1153,16 @@ export default function Products() {
             </div>
           )}
           {stockProduct && (
-            <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/40 p-0 sm:items-center sm:p-4">
+            <div className="modal-overlay overflow-y-auto">
               <Card className="flex max-h-[calc(100dvh-1rem)] w-full max-w-md flex-col rounded-t-2xl sm:max-h-[90vh] sm:rounded-2xl">
                 <CardHeader className="flex-row items-center justify-between border-b">
                   <div>
                     <CardTitle>Tambah Stok</CardTitle>
                     <p className="mt-1 text-sm text-muted-foreground">{stockProduct.name}</p>
                   </div>
-                  <button type="button" onClick={() => setStockProduct(null)} aria-label="Tutup tambah stok" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted">
+                  <Button type="button" variant="ghost" size="icon" onClick={() => setStockProduct(null)} aria-label="Tutup tambah stok">
                     <X className="h-5 w-5" />
-                  </button>
+                  </Button>
                 </CardHeader>
                 <CardContent className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4">
                   <div className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
@@ -1353,21 +1355,22 @@ export default function Products() {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+        <div className="modal-overlay modal-overlay--raised items-center p-4">
           <Card className="w-full max-w-md">
             <CardHeader className="flex-row items-center justify-between border-b">
               <CardTitle>Konfirmasi nonaktifkan produk</CardTitle>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="Tutup konfirmasi"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
                 onClick={() => {
                   setDeleteTarget(null)
                   setDeleteName('')
                 }}
               >
                 <X className="h-5 w-5" />
-              </button>
+              </Button>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               <p className="text-sm text-muted-foreground">
@@ -1411,21 +1414,21 @@ export default function Products() {
 
       {/* Modal */}
       {modal && (
-        <div className="fixed inset-0 z-50 bg-black/40">
+        <div className="fixed inset-0 z-50 bg-ink/45">
           <button
             type="button"
             aria-label="Tutup panel produk"
             className="absolute inset-0 cursor-default"
             onClick={() => setModal(false)}
           />
-          <Card className="product-drawer absolute inset-y-0 right-0 flex w-full max-w-xl flex-col rounded-none border-y-0 border-r-0 bg-[#fffdf7] shadow-[-12px_0_32px_rgba(32,42,46,0.18)] sm:w-[min(92vw,640px)]">
+          <Card className="product-drawer absolute inset-y-0 right-0 flex w-full max-w-xl flex-col rounded-none border-y-0 border-r-0 bg-surface shadow-[-12px_0_32px_rgba(32,42,46,0.18)] sm:w-[min(92vw,640px)]">
             <CardHeader className="relative z-10 flex-row items-center justify-between border-b-2 border-accent bg-ink px-5 py-4 text-white">
               <CardTitle className="text-white">{editingPricesOnly ? 'Ubah Harga Jual' : editing ? 'Edit Produk' : 'Tambah Produk'}</CardTitle>
-              <button type="button" onClick={() => setModal(false)} aria-label="Tutup panel produk" className="rounded-lg p-2 text-white/75 transition-colors hover:bg-white/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <Button type="button" variant="ghost" size="icon" onClick={() => setModal(false)} aria-label="Tutup panel produk" className="text-white/75 shadow-none hover:bg-white/10 hover:text-accent">
                 <X className="h-5 w-5" />
-              </button>
+              </Button>
             </CardHeader>
-            <CardContent className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto bg-[#fffdf7] px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-5">
+            <CardContent className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto bg-surface px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-5">
               <div>
                 <label htmlFor="product-name" className="mb-1 block text-sm font-medium">Nama Produk *</label>
                 <Input
@@ -1719,15 +1722,17 @@ export default function Products() {
                         title={`Jumlah ${basePriceUnit ? getUnitLabel(basePriceUnit) : 'unit dasar'} dalam 1 ${getUnitLabel(pr.unit)}.`}
                       />
                       {prices.length > 1 && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon"
                           aria-label={`Hapus harga ${idx + 1}`}
                           onClick={() => removePrice(idx)}
-                          className="flex h-10 w-10 items-center justify-center rounded-lg text-red-400 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="text-red-400 hover:bg-red-50 hover:text-red-600"
                           disabled={editingPricesOnly}
                         >
                           <Trash2 className="h-4 w-4" />
-                        </button>
+                        </Button>
                       )}
 
                     </div>
