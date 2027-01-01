@@ -148,7 +148,6 @@ export function AppLayout() {
                 cn(
                   'group relative flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[0.62rem] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl lg:px-4 lg:py-3.5 lg:text-sm',
                   item.className,
-                  item.to === '/pos' && 'hidden lg:flex',
                   isActive
                     ? 'bg-accent text-ink shadow-[0_8px_20px_rgba(228,168,83,0.16)]'
                     : 'text-muted-foreground hover:bg-muted hover:text-primary lg:bg-transparent lg:hover:bg-primary/5'
@@ -156,16 +155,18 @@ export function AppLayout() {
               }
             >
               <item.icon className="h-[1.15rem] w-[1.15rem] shrink-0 transition-transform duration-200 group-hover:scale-105" />
-              <span className={item.label === 'Riwayat Transaksi' || item.to === '/' || item.to === '/dashboard' || item.to === '/settlements' ? 'text-center leading-tight lg:hidden' : 'text-center leading-tight'}>
+              <span className={item.label === 'Riwayat Transaksi' || item.to === '/' || item.to === '/dashboard' || item.to === '/settlements' || item.to === '/pos' ? 'text-center leading-tight lg:hidden' : 'text-center leading-tight'}>
                 {item.to === '/'
                   ? 'Transaksi'
                   : item.to === '/dashboard'
                     ? 'Transaksi'
                   : item.to === '/settlements'
                     ? 'Pelunasan'
+                  : item.to === '/pos'
+                    ? 'Kasir'
                     : item.label === 'Riwayat Transaksi' ? 'Riwayat' : item.label}
               </span>
-              {(item.label === 'Riwayat Transaksi' || item.to === '/' || item.to === '/dashboard' || item.to === '/settlements') && (
+              {(item.label === 'Riwayat Transaksi' || item.to === '/' || item.to === '/dashboard' || item.to === '/settlements' || item.to === '/pos') && (
                 <span className="hidden lg:inline">{item.label}</span>
               )}
             </NavLink>
