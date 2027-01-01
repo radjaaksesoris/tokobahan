@@ -704,15 +704,16 @@ export default function Settlements() {
         <div className={`flex flex-col ${tab === 'customer' ? 'gap-1.5' : 'gap-2'} sm:flex-row sm:items-center sm:justify-between`}>
           <div className={`min-w-0 ${tab === 'customer' ? 'w-full sm:flex-1' : ''}`}>
             {tab === 'customer' ? (
-              <div className="grid w-full min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 sm:pr-6">
-                <p className="row-span-2 self-start pt-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">{page * PAGE_SIZE + index + 1}.</p>
+              <div className="w-full min-w-0 sm:pr-6">
                 <div className="flex min-w-0 items-center justify-between gap-2">
-                  <p className="truncate text-sm font-semibold text-ink">{debt.name}</p>
+                  <p className="flex min-w-0 items-center gap-2">
+                    <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground" title={`No. transaksi ${debt.reference}`}>{debt.reference}</span>
+                    <span className="truncate text-sm font-semibold text-ink">{debt.name}</span>
+                  </p>
                   <p className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2 py-0.5 text-center text-[11px] font-bold text-ink">
                     {new Date(debt.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
-                <p className="truncate text-[11px] text-muted-foreground">{debt.reference}</p>
               </div>
             ) : (
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -722,7 +723,7 @@ export default function Settlements() {
                 </p>
               </div>
             )}
-            <p className={`${tab === 'customer' ? 'ml-[2.25rem]' : ''} text-xs text-muted-foreground`}>Sisa <strong className="text-primary">{formatCurrency(debt.total - debt.paid)}</strong></p>
+            <p className="text-xs text-muted-foreground">Sisa <strong className="text-primary">{formatCurrency(debt.total - debt.paid)}</strong></p>
           </div>
           <div className={`${tab === 'customer' ? 'grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-1 sm:flex sm:gap-2' : 'flex gap-2'} w-full sm:w-auto`}>
             {tab === 'customer' && (
