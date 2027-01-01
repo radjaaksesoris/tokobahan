@@ -769,8 +769,42 @@ export default function Settlements() {
             </div>
             <div className="mt-3 border-t border-border pt-2">
               <p className="mb-2 font-semibold text-ink">Rincian item</p>
-              <div className="max-h-64 overflow-auto border-t border-amber-200/80">
-                <table className="w-full min-w-[28rem] text-center text-xs">
+              <ul className="divide-y divide-border/70 sm:hidden">
+                {debt.items.map((item, index) => (
+                  <li key={`${debt.id}-item-mobile-${index}`} className="py-2">
+                    <p className="flex items-start gap-2 font-medium text-ink">
+                      {tab === 'vendor' && item.batchId && (
+                        <input
+                          type="checkbox"
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                          checked={(selectedItems[debt.id] || []).includes(item.batchId)}
+                          disabled={vendorPaymentModes[debt.id] === 'nominal'}
+                          onChange={(event) => setSelectedItems((current) => ({
+                            ...current,
+                            [debt.id]: event.target.checked
+                              ? [...(current[debt.id] || []), item.batchId as string]
+                              : (current[debt.id] || []).filter((id) => id !== item.batchId),
+                          }))}
+                          onClick={() => {
+                            if (!vendorPaymentModes[debt.id]) {
+                              setVendorPaymentModes((current) => ({ ...current, [debt.id]: 'item' }))
+                            }
+                          }}
+                          aria-label={`Pilih ${item.name} untuk dibayar`}
+                        />
+                      )}
+                      <span className="min-w-0">{item.name}</span>
+                    </p>
+                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                      <span>Jumlah <strong className="font-medium text-ink">{item.quantity} {UNIT_LABELS[item.unit] || item.unit}</strong></span>
+                      <span>Harga <strong className="font-medium text-ink">{formatCurrency(item.unitPrice)}</strong></span>
+                      <span>Subtotal <strong className="font-semibold text-ink">{formatCurrency(item.subtotal)}</strong></span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden max-h-64 overflow-auto border-t border-amber-200/80 sm:block">
+                <table className="w-full text-center text-xs">
                   <thead className="sticky top-0 z-10 border-y border-white/10 bg-ink text-xs text-white shadow-[0_2px_0_rgba(32,42,46,0.2)]">
                     <tr>
                       <th className="py-1 font-medium">Item</th>
