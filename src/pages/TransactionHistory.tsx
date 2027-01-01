@@ -1315,7 +1315,7 @@ function HistoryReceiptDocument({ receipt }: { receipt: ReprintData }) {
             <span>Uang diterima</span>
             <span>{receipt.cashReceived === null ? 'Tidak tercatat' : formatCurrency(receipt.cashReceived)}</span>
           </div>
-          <div className="receipt-summary">
+          <div className="receipt-summary receipt-change">
             <span>Kembalian</span>
             <span>
               {receipt.cashReceived === null

@@ -1194,6 +1194,12 @@ html::-webkit-scrollbar {
   font-weight: 900;
 }
 
+.receipt-change > :last-child {
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
 .receipt-payment-method {
   display: flex;
   align-items: center;
@@ -1471,6 +1477,11 @@ html::-webkit-scrollbar {
     font-weight: 900;
   }
 
+  .receipt-change > :last-child {
+    font-size: 18px;
+    font-weight: 900;
+  }
+
   .receipt-footer {
     margin-top: 14px;
   }
@@ -1610,6 +1621,11 @@ html[data-receipt-paper-size='80'] .receipt-summary-debt > :last-child {
   font-weight: 900;
 }
 
+html[data-receipt-paper-size='80'] .receipt-change > :last-child {
+  font-size: 18px;
+  font-weight: 900;
+}
+
 html[data-receipt-paper-size='80'] .receipt-payment-caption {
   font-size: 9px;
 }
@@ -1712,6 +1728,11 @@ html[data-receipt-paper-size='80'] .receipt-footer {
 
   html[data-receipt-paper-size='80'] .receipt-summary-debt > :last-child {
     font-size: 20px;
+    font-weight: 900;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-change > :last-child {
+    font-size: 18px;
     font-weight: 900;
   }
 

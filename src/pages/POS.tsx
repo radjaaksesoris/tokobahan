@@ -1010,7 +1010,7 @@ function ReceiptDocument({ receipt }: { receipt: ReceiptData }) {
       {receipt.paymentMethod === 'cash' && (
         <>
           <div className="receipt-summary"><span>Uang diterima</span><span>{formatCurrency(receipt.cashReceived ?? receipt.amountPaid)}</span></div>
-          <div className="receipt-summary"><span>Kembalian</span><span>{formatCurrency(receipt.change)}</span></div>
+          <div className="receipt-summary receipt-change"><span>Kembalian</span><span>{formatCurrency(receipt.change)}</span></div>
         </>
       )}
       {receipt.paymentMethod === 'credit' && receipt.amountPaid > 0 && (
