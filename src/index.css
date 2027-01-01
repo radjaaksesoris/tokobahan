@@ -1524,6 +1524,11 @@ html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-document {
   padding: 18px 16px 20px;
 }
 
+html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-item > div:first-child {
+  font-size: 12px;
+  font-weight: 600;
+}
+
 html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-total-highlight > :last-child {
   font-size: 21px;
 }
@@ -1541,6 +1546,10 @@ html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-summary-debt 
   html[data-receipt-paper-size='80'] body > #receipt-print-root {
     font-size: 11px;
     padding: 3mm 6mm 4mm !important;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-item > div:first-child {
+    font-size: 12px;
   }
 
   html[data-receipt-paper-size='80'] .receipt-total-highlight > :last-child {
