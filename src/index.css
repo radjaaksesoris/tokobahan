@@ -494,6 +494,31 @@ textarea::placeholder {
   letter-spacing: 0.015em;
 }
 
+.startup-screen__stuck {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.startup-screen__stuck p {
+  color: #c4cbc5;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.startup-screen__retry {
+  margin-top: 0.75rem;
+  border-radius: 0.65rem;
+  background: #e4a853;
+  padding: 0.65rem 1rem;
+  color: #202a2e;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.startup-screen__retry:hover {
+  background: #f2c477;
+}
+
 @keyframes startup-arrow-travel {
   0%, 100% { transform: translateY(-2px); opacity: 0.55; }
   55% { transform: translateY(3px); opacity: 1; }

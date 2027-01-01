@@ -51,6 +51,27 @@ function applyCachedAuth(set: (state: Partial<AuthState>) => void, cached: Cache
   })
 }
 
+// Inisialisasi sesi tidak boleh menggantung layar tanpa batas.
+// Jika sesi Supabase belum merespons dalam batas ini, pakai cache offline
+// yang masih valid; bila tidak ada, tampilkan halaman login.
+const SESSION_INIT_TIMEOUT_MS = 12_000
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error('session-init-timeout')), ms)
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer)
+        resolve(value)
+      },
+      (error) => {
+        window.clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
+
 async function loadProfile(user: User) {
   const cachedProfile = readOfflineCache<Profile>(profileCacheKey(user.id))
   if (!navigator.onLine) return cachedProfile
@@ -81,7 +102,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     authInitializationPromise = (async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession()
+        const { data: { session } } = await withTimeout(supabase.auth.getSession(), SESSION_INIT_TIMEOUT_MS)
         const cached = readValidCachedAuth()
         if (session?.user && navigator.onLine) {
           cacheAuth(session.user, session.expires_at)
@@ -94,6 +115,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           set({ user: null, profile: null, loading: false })
         }
 
+        // Daftarkan listener SEBELUM await profil selesai agar tidak ada
+        // event SIGNED_IN yang terlewat saat jaringan lambat.
         supabase.auth.onAuthStateChange((event, session) => {
           console.info('[auth] Supabase auth event:', event, { hasSession: Boolean(session?.user) })
           if (!navigator.onLine) {
@@ -140,11 +163,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signIn: async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    })
+    let data
+    let error
+    try {
+      const result = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      })
+      data = result.data
+      error = result.error
+    } catch (signInError) {
+      console.error('Failed to sign in:', signInError)
+      return { error: 'Koneksi ke server terlalu lambat atau terputus. Periksa internet lalu coba masuk lagi.' }
+    }
     if (error) return { error: error.message }
+    if (!data.user) return { error: 'Login gagal. Periksa password lalu coba lagi.' }
 
     const { data: profile, error: profileError } = await supabase
       .from('profiles')

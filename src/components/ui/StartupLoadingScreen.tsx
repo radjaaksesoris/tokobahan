@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 export type StartupLoadingPhase = 'access' | 'data' | 'page'
 
 const phases: { id: StartupLoadingPhase; label: string }[] = [
@@ -7,6 +9,14 @@ const phases: { id: StartupLoadingPhase; label: string }[] = [
 ]
 
 export function StartupLoadingScreen({ phase }: { phase: StartupLoadingPhase }) {
+  const [stuck, setStuck] = useState(false)
+
+  useEffect(() => {
+    setStuck(false)
+    const timer = window.setTimeout(() => setStuck(true), 15_000)
+    return () => window.clearTimeout(timer)
+  }, [phase])
+
   const activeIndex = phases.findIndex((item) => item.id === phase)
   const status = phase === 'access'
     ? 'Memeriksa sesi dan akses admin'
@@ -31,7 +41,7 @@ export function StartupLoadingScreen({ phase }: { phase: StartupLoadingPhase }) 
         <ol className="startup-screen__steps" aria-label="Tahap persiapan">
           {phases.map((item, index) => {
             const complete = index < activeIndex
-            const current = index === activeIndex
+            const current = item.id === phase
             return (
               <li
                 key={item.id}
@@ -57,7 +67,20 @@ export function StartupLoadingScreen({ phase }: { phase: StartupLoadingPhase }) 
           })}
         </ol>
 
-        <p className="startup-screen__footer">Data tetap tersimpan di perangkat ini</p>
+        {stuck ? (
+          <div className="startup-screen__stuck">
+            <p>Proses ini membutuhkan waktu lebih lama dari biasanya. Biasanya karena koneksi internet lambat atau terputus.</p>
+            <button
+              type="button"
+              className="startup-screen__retry"
+              onClick={() => window.location.reload()}
+            >
+              Muat ulang aplikasi
+            </button>
+          </div>
+        ) : (
+          <p className="startup-screen__footer">Data tetap tersimpan di perangkat ini</p>
+        )}
       </div>
     </section>
   )
