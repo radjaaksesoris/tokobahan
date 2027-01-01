@@ -1518,50 +1518,219 @@ html::-webkit-scrollbar {
   }
 }
 
-/* Ukuran 80 mm: struk lebih lebar, nominal dibuat lebih besar lagi agar mudah dibaca */
+/* Ukuran 80 mm: SEMUA font diperbesar maksimal (khusus 80 mm, 58 mm tidak berubah) */
+html[data-receipt-paper-size='80'] .receipt-document {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-document {
-  font-size: 11px;
   padding: 18px 16px 20px;
 }
 
-html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-item > div:first-child {
+html[data-receipt-paper-size='80'] .receipt-brand img {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-brand-copy strong {
+  font-size: 16px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-brand-copy span {
+  font-size: 11px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-center strong {
+  font-size: 17px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-title {
+  font-size: 11px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-meta {
   font-size: 12px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-customer {
+  font-size: 11px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-customer strong {
+  font-size: 17px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-customer-optional strong {
+  font-size: 12px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-item > div:first-child {
+  font-size: 13px;
   font-weight: 600;
 }
 
-html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-total-highlight > :last-child {
-  font-size: 21px;
+html[data-receipt-paper-size='80'] .receipt-item-detail {
+  font-size: 11px;
 }
 
-html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-item-detail > :last-child,
-html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-summary > :last-child {
-  font-size: 12px;
+html[data-receipt-paper-size='80'] .receipt-item-detail > :last-child {
+  font-size: 13px;
+  font-weight: 900;
 }
 
-html[data-receipt-paper-size='80'] .receipt-preview-frame .receipt-summary-debt > :last-child {
-  font-size: 18px;
+html[data-receipt-paper-size='80'] .receipt-total {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+html[data-receipt-paper-size='80'] .receipt-total-highlight {
+  font-size: 15px;
+  padding: 10px 6px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-total-highlight > :last-child {
+  font-size: 24px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+html[data-receipt-paper-size='80'] .receipt-summary {
+  font-size: 11px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-summary > :last-child {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+html[data-receipt-paper-size='80'] .receipt-summary-debt > :last-child {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+html[data-receipt-paper-size='80'] .receipt-payment-caption {
+  font-size: 9px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-payment-copy strong {
+  font-size: 17px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-payment-code {
+  width: 40px;
+  height: 34px;
+  flex-basis: 40px;
+  font-size: 13px;
+}
+
+html[data-receipt-paper-size='80'] .receipt-footer {
+  font-size: 10px;
 }
 
 @media print {
   html[data-receipt-paper-size='80'] body > #receipt-print-root {
-    font-size: 11px;
+    font-size: 12px;
     padding: 3mm 6mm 4mm !important;
   }
 
-  html[data-receipt-paper-size='80'] .receipt-item > div:first-child {
+  html[data-receipt-paper-size='80'] .receipt-brand img {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-brand-copy strong {
+    font-size: 16px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-brand-copy span {
+    font-size: 11px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-center strong {
+    font-size: 17px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-title {
+    font-size: 11px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-meta {
     font-size: 12px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-customer {
+    font-size: 11px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-customer strong {
+    font-size: 17px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-customer-optional strong {
+    font-size: 12px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-item > div:first-child {
+    font-size: 13px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-item-detail {
+    font-size: 11px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-item-detail > :last-child {
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-total {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-total-highlight {
+    font-size: 15px;
+    padding: 10px 6px;
   }
 
   html[data-receipt-paper-size='80'] .receipt-total-highlight > :last-child {
-    font-size: 21px;
+    font-size: 24px;
+    font-weight: 900;
   }
 
-  html[data-receipt-paper-size='80'] .receipt-item-detail > :last-child,
+  html[data-receipt-paper-size='80'] .receipt-summary {
+    font-size: 11px;
+  }
+
   html[data-receipt-paper-size='80'] .receipt-summary > :last-child {
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 800;
   }
 
   html[data-receipt-paper-size='80'] .receipt-summary-debt > :last-child {
-    font-size: 18px;
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-payment-caption {
+    font-size: 9px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-payment-copy strong {
+    font-size: 17px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-payment-code {
+    width: 40px;
+    height: 34px;
+    flex-basis: 40px;
+    font-size: 13px;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-footer {
+    font-size: 10px;
   }
 }
