@@ -182,12 +182,30 @@ export default function TransactionHistory() {
   useEffect(() => {
     if (!reprint || !reprintPending.current) return
     reprintPending.current = false
-    try {
-      invokeReceiptPrint(document.getElementById('receipt-print-root'))
-    } catch (error) {
-      toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
-    } finally {
+    let cleanedUp = false
+    const cleanup = () => {
+      if (cleanedUp) return
+      cleanedUp = true
       setReprint(null)
+    }
+    // Elemen struk wajib tetap ada di DOM sampai dialog print selesai.
+    // Mencabutnya langsung setelah window.print() membuat print batal di
+    // browser yang mengembalikan print() sebelum dialog ditutup.
+    window.addEventListener('afterprint', cleanup, { once: true })
+    const fallbackTimer = window.setTimeout(cleanup, 60000)
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        invokeReceiptPrint(document.getElementById('receipt-print-root'))
+      } catch (error) {
+        toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
+        window.clearTimeout(fallbackTimer)
+        cleanup()
+      }
+    })
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(fallbackTimer)
+      window.removeEventListener('afterprint', cleanup)
     }
   }, [reprint])
 
