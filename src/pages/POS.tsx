@@ -109,16 +109,17 @@ export default function POS() {
       return []
     }
   })
-  const resetCustomerNameHistory = () => {
+  const removeCustomerNameFromHistory = (name: string) => {
+    const nextHistory = customerNameHistory.filter(
+      (savedName) => savedName.toLocaleLowerCase() !== name.toLocaleLowerCase(),
+    )
     try {
-      window.localStorage.removeItem(CUSTOMER_NAME_HISTORY_KEY)
+      window.localStorage.setItem(CUSTOMER_NAME_HISTORY_KEY, JSON.stringify(nextHistory))
     } catch (error) {
-      toast.error(`Gagal menghapus riwayat nama: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
+      toast.error(`Gagal menghapus nama dari riwayat: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
       return
     }
-    setCustomerNameHistory([])
-    setCustomerName('')
-    toast.success('Riwayat nama berhasil direset. Nama baru akan tersimpan saat digunakan dalam transaksi.')
+    setCustomerNameHistory(nextHistory)
   }
   const saveCustomerNameToHistory = (name: string) => {
     const normalizedName = name.trim()
@@ -546,7 +547,7 @@ export default function POS() {
             customerName={customerName}
             setCustomerName={setCustomerName}
             customerNameHistory={customerNameHistory}
-            onResetCustomerNameHistory={resetCustomerNameHistory}
+            onRemoveCustomerNameHistory={removeCustomerNameFromHistory}
             getAvailableStock={getAvailableStock}
             updateQuantity={updateQuantity}
             removeItem={removeItem}
@@ -574,7 +575,7 @@ export default function POS() {
             customerName={customerName}
             setCustomerName={setCustomerName}
             customerNameHistory={customerNameHistory}
-            onResetCustomerNameHistory={resetCustomerNameHistory}
+            onRemoveCustomerNameHistory={removeCustomerNameFromHistory}
             getAvailableStock={getAvailableStock}
             updateQuantity={updateQuantity}
             removeItem={removeItem}
@@ -1300,7 +1301,7 @@ function CartPanel({
   customerName,
   setCustomerName,
   customerNameHistory,
-  onResetCustomerNameHistory,
+  onRemoveCustomerNameHistory,
   getAvailableStock,
   updateQuantity,
   removeItem,
@@ -1315,7 +1316,7 @@ function CartPanel({
   customerName: string
   setCustomerName: (name: string) => void
   customerNameHistory: string[]
-  onResetCustomerNameHistory: () => void
+  onRemoveCustomerNameHistory: (name: string) => void
   getAvailableStock: (product: Product, unit?: UnitType) => number
   updateQuantity: (id: string, unit: UnitType, q: number) => void
   removeItem: (id: string, unit: UnitType) => void
@@ -1518,33 +1519,36 @@ function CartPanel({
             {customerNameFocused && customerNameHistory.length > 0 && (
               <div className="absolute inset-x-0 bottom-full z-20 mb-1 max-h-48 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg">
                 {customerSuggestions.map((name, index) => (
-                  <button
+                  <div
                     key={name}
-                    type="button"
-                    className={`block w-full rounded-lg px-3 py-2 text-left text-sm text-ink transition-colors ${
+                    className={`flex w-full items-center rounded-lg text-sm text-ink transition-colors ${
                       activeCustomerIndex === index ? 'bg-muted' : 'hover:bg-muted/60'
                     }`}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => {
-                      setCustomerName(name)
-                      setCustomerNameFocused(false)
-                      checkoutButtonRef.current?.focus()
-                    }}
                   >
-                    {name}
-                  </button>
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 px-3 py-2 text-left"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        setCustomerName(name)
+                        setCustomerNameFocused(false)
+                        checkoutButtonRef.current?.focus()
+                      }}
+                    >
+                      {name}
+                    </button>
+                    <button
+                      type="button"
+                      className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      aria-label={`Hapus ${name} dari riwayat nama`}
+                      title={`Hapus ${name} dari riwayat`}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => onRemoveCustomerNameHistory(name)}
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 ))}
-                <button
-                  type="button"
-                  className="mt-1 block w-full rounded-lg border-t border-border px-3 py-2 text-left text-xs font-semibold text-primary hover:bg-muted/60"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => {
-                    onResetCustomerNameHistory()
-                    customerNameInputRef.current?.focus()
-                  }}
-                >
-                  Reset riwayat nama
-                </button>
               </div>
             )}
         </div>
