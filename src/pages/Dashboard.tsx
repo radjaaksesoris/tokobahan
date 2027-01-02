@@ -14,7 +14,6 @@ import {
   Banknote,
   CreditCard,
   ArrowLeftRight,
-  QrCode,
   PackageSearch,
   RefreshCw,
   X,
@@ -643,7 +642,7 @@ export default function Dashboard() {
             ['CASH', stats.todayPaymentTotals.cash, stats.todayPaymentCounts.cash, Banknote, 'border-accent bg-accent/15 text-ink'],
             ['KREDIT', stats.todayPaymentTotals.credit, stats.todayPaymentCounts.credit, CreditCard, 'border-border bg-muted/50 text-ink'],
             ['TRANSFER', stats.todayPaymentTotals.transfer, stats.todayPaymentCounts.transfer, ArrowLeftRight, 'border-border bg-surface text-ink'],
-            ['QR', stats.todayPaymentTotals.qris, stats.todayPaymentCounts.qris, QrCode, 'border-border bg-muted/50 text-ink'],
+            ['DEBIT', stats.todayPaymentTotals.qris, stats.todayPaymentCounts.qris, CreditCard, 'border-border bg-muted/50 text-ink'],
           ] as const).map(([label, total, count, Icon, color]) => (
             <div key={label} className={`rounded-xl border border-t-2 px-4 py-3.5 ${color}`}>
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">

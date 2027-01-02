@@ -11,13 +11,12 @@ function TransferIcon() {
   )
 }
 
-function QrisIcon() {
+function DebitIcon() {
   return (
     <svg className="receipt-payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" />
-      <rect x="14" y="3.5" width="6.5" height="6.5" rx="1" />
-      <rect x="3.5" y="14" width="6.5" height="6.5" rx="1" />
-      <path d="M14 14h3v3h-3zM20.5 14v.01M14 20.5v.01M20.5 20.5v.01M17.5 17.5h.01" />
+      <rect x="2.5" y="5" width="19" height="14" rx="2" />
+      <path d="M2.5 9h19" />
+      <path d="M6 15h4" />
     </svg>
   )
 }
@@ -33,12 +32,12 @@ export function ReceiptPaymentMethod({ method }: { method: string }) {
     )
   }
 
-  const isQr = normalizedMethod === 'qris'
+  const isDebit = normalizedMethod === 'qris'
 
   return (
     <div className={`receipt-payment-method receipt-payment-method-${normalizedMethod}`}>
       <span className="receipt-payment-badge" aria-hidden="true">
-        {isQr ? <QrisIcon /> : <TransferIcon />}
+        {isDebit ? <DebitIcon /> : <TransferIcon />}
       </span>
       <span className="receipt-payment-copy">
         <span className="receipt-payment-caption">
@@ -46,11 +45,11 @@ export function ReceiptPaymentMethod({ method }: { method: string }) {
           Metode pembayaran
         </span>
         <strong>
-          {isQr ? 'QRIS' : 'TRANSFER'}
+          {isDebit ? 'DEBIT' : 'TRANSFER'}
           <span className="receipt-payment-dot" aria-hidden="true">.</span>
         </strong>
       </span>
-      <span className="receipt-payment-code" aria-hidden="true">{isQr ? 'QR' : 'TF'}</span>
+      <span className="receipt-payment-code" aria-hidden="true">{isDebit ? 'DB' : 'TF'}</span>
     </div>
   )
 }
