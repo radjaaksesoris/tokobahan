@@ -1000,7 +1000,7 @@ function ReceiptDocument({ receipt }: { receipt: ReceiptData }) {
       <div className="receipt-items">
         {receipt.items.filter((item) => item.quantity > 0).map((item, index) => (
           <div key={`${item.name}-${index}`} className="receipt-item">
-            <div>{item.name}</div>
+            <div>{index + 1}. {item.name}</div>
             <div className="receipt-item-detail">
               <span>{item.quantity} {item.unit} × {formatCurrency(item.unitPrice)}</span>
               <strong>{formatCurrency(item.lineTotal)}</strong>

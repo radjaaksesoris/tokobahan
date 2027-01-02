@@ -970,7 +970,7 @@ function SettlementReceiptPreview({
         <div className="receipt-items">
           {receipt.items.filter((item) => item.quantity > 0).map((item, index) => (
             <div key={`${item.name}-${index}`} className="receipt-item">
-              <div>{item.name}</div>
+              <div>{index + 1}. {item.name}</div>
               <div className="receipt-item-detail">
                 <span>{item.quantity} {UNIT_LABELS[item.unit] || item.unit} × {formatCurrency(item.unitPrice)}</span>
                 <strong>{formatCurrency(item.subtotal)}</strong>

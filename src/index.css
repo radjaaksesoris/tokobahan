@@ -1343,7 +1343,7 @@ html::-webkit-scrollbar {
   }
 
   .receipt-item > div:first-child {
-    font-weight: 600;
+    font-weight: 400;
   }
 
   .receipt-item-detail {
@@ -1583,7 +1583,7 @@ html[data-receipt-paper-size='80'] .receipt-customer-optional strong {
 
 html[data-receipt-paper-size='80'] .receipt-item > div:first-child {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 html[data-receipt-paper-size='80'] .receipt-item-detail {
@@ -1732,7 +1732,7 @@ html[data-receipt-paper-size='80'] .receipt-footer {
 
   html[data-receipt-paper-size='80'] .receipt-item > div:first-child {
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 500;
   }
 
   html[data-receipt-paper-size='80'] .receipt-item-detail {
