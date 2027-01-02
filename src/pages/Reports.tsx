@@ -129,7 +129,7 @@ export default function Reports() {
           ? `Snapshot lokal · dibuat ${format(new Date(cachedAt), 'dd MMM yyyy HH:mm', { locale: localeId })}`
           : (<span className="inline-flex items-center gap-2">Laporan <LoadingDots className="text-ink" dotClassName="h-1.5 w-1.5" /></span>)}
         actions={(
-        <div className="flex gap-1 rounded-xl border border-border bg-surface p-1">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1 min-[420px]:grid-cols-4 lg:flex lg:w-auto">
           {periods.map((p) => (
             <Button
               key={p.key}
@@ -140,12 +140,12 @@ export default function Reports() {
                 setPeriod(p.key)
                 setSelectedDate('')
               }}
-              className={`rounded-lg px-3 ${period === p.key ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'text-muted-foreground hover:text-ink'}`}
+              className={`min-w-0 whitespace-nowrap rounded-lg px-2 text-[13px] lg:px-3 lg:text-sm ${period === p.key ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'text-muted-foreground hover:text-ink'}`}
             >
               {p.label}
             </Button>
           ))}
-          <div className="relative ml-1 flex h-9 min-w-[7.5rem] items-center rounded-md border border-border bg-surface">
+          <div className="relative col-span-2 flex h-9 min-w-0 items-center rounded-md border border-border bg-surface min-[420px]:col-span-4 lg:ml-1 lg:w-[7.5rem] lg:shrink-0">
             <Calendar className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted-foreground" />
             <span className="pointer-events-none pl-8 pr-7 text-sm text-muted-foreground">
               {selectedDate ? format(new Date(`${selectedDate}T00:00:00`), 'dd MMM yyyy', { locale: localeId }) : 'Tanggal'}
