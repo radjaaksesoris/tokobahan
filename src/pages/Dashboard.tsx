@@ -18,6 +18,7 @@ import {
   PackageSearch,
   RefreshCw,
   X,
+  Warehouse,
   ArrowDownLeft,
   ArrowUpRight,
   Clock3,
@@ -68,6 +69,7 @@ interface Stats {
   }
   totalProducts: number
   lowStock: number
+  totalAset: number
 }
 
 interface LowStockProduct {
@@ -109,6 +111,7 @@ export default function Dashboard() {
     todayPaymentTotals: { cash: 0, credit: 0, transfer: 0, qris: 0 },
     totalProducts: 0,
     lowStock: 0,
+    totalAset: 0,
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -212,6 +215,7 @@ export default function Dashboard() {
           todayPaymentTotals: analytics.todayPaymentTotals,
           totalProducts: analytics.totalProducts,
           lowStock: analytics.lowStock,
+          totalAset: analytics.totalAset,
         }
         setStats(nextStats)
         setLowStockProducts(analytics.lowStockProducts)
@@ -439,6 +443,15 @@ export default function Dashboard() {
       watermark: 'text-primary/10',
       surface: 'bg-surface/95 ring-1 ring-border',
       isProductCard: true,
+      className: 'col-span-2 lg:col-span-1',
+    },
+    {
+      title: 'Total Aset (Stok)',
+      value: formatCurrency(stats.totalAset),
+      icon: Warehouse,
+      color: 'bg-primary/15 text-primary',
+      watermark: 'text-primary/10',
+      surface: 'bg-surface/95 ring-1 ring-border',
       className: 'col-span-2 lg:col-span-1',
     },
   ]

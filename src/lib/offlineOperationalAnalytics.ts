@@ -58,6 +58,7 @@ export interface DashboardAnalytics {
   totalProducts: number
   lowStock: number
   lowStockProducts: LowStockProduct[]
+  totalAset: number
 }
 
 export interface PaymentSummary {
@@ -261,6 +262,9 @@ export function getLocalDashboardAnalytics(
     .filter((product) => asNumber(product.stock) <= asNumber(product.min_stock))
     .sort((left, right) => String(left.name || '').localeCompare(String(right.name || '')))
   const lowStock = lowStockProducts.length
+  // Total aset = nilai stok saat ini dari sisa batch (sisa × HPP per batch).
+  const totalAset = asRows(snapshot, 'product_stock_batches')
+    .reduce((total, batch) => total + asNumber(batch.quantity_remaining) * asNumber(batch.unit_cost), 0)
 
   return {
     todaySales: todaySummary.total_revenue,
@@ -273,6 +277,7 @@ export function getLocalDashboardAnalytics(
     todayPaymentTotals,
     totalProducts: activeProducts.length,
     lowStock,
+    totalAset,
     lowStockProducts: lowStockProducts.slice(0, 100).map((product) => ({
       id: String(product.id),
       name: String(product.name || ''),
