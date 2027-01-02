@@ -4,6 +4,7 @@ import { parseProductPrices, type ProductPrice } from '@/types'
 
 export interface SalesSummary {
   total_revenue: number
+  total_sales: number
   total_credit: number
   total_cost: number
   total_profit: number
@@ -115,6 +116,7 @@ function inRange(value: unknown, start: Date, end: Date) {
 function emptySummary(): SalesSummary {
   return {
     total_revenue: 0,
+    total_sales: 0,
     total_credit: 0,
     total_cost: 0,
     total_profit: 0,
@@ -151,10 +153,12 @@ function summarizeSales(
     if (!inRange(sale.created_at, start, end)) continue
     const date = dateInJakarta(sale.created_at)
     const amountPaid = asNumber(sale.amount_paid)
+    const totalAmount = asNumber(sale.total_amount)
     const credit = sale.payment_method === 'credit' ? asNumber(sale.total_amount) : 0
     const cost = asNumber(sale.total_cost)
     const profit = asNumber(sale.total_profit)
     summary.total_revenue += amountPaid
+    summary.total_sales += totalAmount
     summary.total_credit += credit
     summary.total_cost += cost
     summary.total_profit += profit
@@ -162,14 +166,15 @@ function summarizeSales(
     const method = String(sale.payment_method || '').toLowerCase()
     const paymentKey = method === 'qr' ? 'qris' : method
     if (paymentKey === 'cash' || paymentKey === 'credit' || paymentKey === 'transfer' || paymentKey === 'qris') {
-      paymentMethods[paymentKey].amount += asNumber(sale.total_amount)
+      paymentMethods[paymentKey].amount += totalAmount
       paymentMethods[paymentKey].transaction_count += 1
       paymentCounts[paymentKey] += 1
       paymentTotals[paymentKey] += paymentKey === 'credit' ? asNumber(sale.total_amount) : amountPaid
     }
-    if (method !== 'credit') transactionValue += asNumber(sale.total_amount)
+    if (method !== 'credit') transactionValue += totalAmount
     const row = getDay(date)
     row.total_revenue += amountPaid
+    row.total_sales += totalAmount
     row.total_credit += credit
     row.total_cost += cost
     row.total_profit += profit

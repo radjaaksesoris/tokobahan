@@ -47,6 +47,7 @@ describe('offline operational analytics', () => {
     )
 
     expect(report.summary.total_revenue).toBe(30)
+    expect(report.summary.total_sales).toBe(30)
     expect(report.summary.total_profit).toBe(20.67)
     expect(report.paymentMethods.cash).toEqual({ amount: 30, transaction_count: 1 })
   })
@@ -95,6 +96,7 @@ describe('offline operational analytics', () => {
 
     expect(analytics.summary).toEqual({
       total_revenue: 63,
+      total_sales: 100,
       total_credit: 100,
       total_cost: 30,
       total_profit: 70,
@@ -103,6 +105,7 @@ describe('offline operational analytics', () => {
     expect(analytics.dailySummary).toEqual([{
       sale_date: '2026-10-01',
       total_revenue: 63,
+      total_sales: 100,
       total_credit: 100,
       total_cost: 30,
       total_profit: 70,
@@ -117,6 +120,45 @@ describe('offline operational analytics', () => {
       transfer: { amount: 0, transaction_count: 0 },
       qris: { amount: 0, transaction_count: 0 },
     })
+  })
+
+  it('keeps booked sales separate from cash-basis revenue for margin calculations', () => {
+    const snapshot = createSnapshot({
+      sales: [
+        {
+          id: 'cash-sale',
+          created_at: '2026-10-01T04:00:00.000Z',
+          amount_paid: 100,
+          total_amount: 100,
+          total_cost: 80,
+          total_profit: 20,
+          payment_method: 'cash',
+        },
+        {
+          id: 'credit-sale',
+          created_at: '2026-10-01T05:00:00.000Z',
+          amount_paid: 50,
+          total_amount: 300,
+          total_cost: 210,
+          total_profit: 90,
+          payment_method: 'credit',
+        },
+      ],
+      customer_debt_payments: [
+        { id: 'settlement', paid_at: '2026-10-01T06:00:00.000Z', amount: 20 },
+      ],
+    })
+
+    const report = getLocalReportAnalytics(
+      snapshot,
+      new Date('2026-10-01T00:00:00.000Z'),
+      new Date('2026-10-01T23:59:59.999Z'),
+    )
+
+    expect(report.summary.total_revenue).toBe(170)
+    expect(report.summary.total_sales).toBe(400)
+    expect(report.summary.total_profit).toBe(110)
+    expect((report.summary.total_profit / report.summary.total_sales) * 100).toBeCloseTo(27.5, 10)
   })
 
   it('breaks report sales down by cash, credit, transfer, and QR', () => {
