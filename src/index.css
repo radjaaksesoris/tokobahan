@@ -122,10 +122,10 @@ body {
 .app-tab-background {
   background-color: var(--color-canvas);
   background-image:
-    linear-gradient(rgba(245, 245, 244, 0.9), rgba(245, 245, 244, 0.9)),
+    linear-gradient(rgba(245, 245, 244, 0.96), rgba(245, 245, 244, 0.96)),
     var(--tab-background-image);
   background-image:
-    linear-gradient(rgba(245, 245, 244, 0.9), rgba(245, 245, 244, 0.9)),
+    linear-gradient(rgba(245, 245, 244, 0.96), rgba(245, 245, 244, 0.96)),
     image-set(
       var(--tab-background-image-webp) type("image/webp"),
       var(--tab-background-image) type("image/jpeg")
