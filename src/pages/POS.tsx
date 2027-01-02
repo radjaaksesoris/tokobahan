@@ -95,6 +95,7 @@ export default function POS() {
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [cashReceived, setCashReceived] = useState('')
   const [customerName, setCustomerName] = useState('')
+  const [customers, setCustomers] = useState<{ id: string; name: string }[]>([])
   const qtyInputRef = useRef<HTMLInputElement>(null)
   const addItemButtonRef = useRef<HTMLButtonElement>(null)
   const paymentInputRef = useRef<HTMLInputElement>(null)
@@ -214,6 +215,33 @@ export default function POS() {
     }, 0)
     return () => window.clearTimeout(focusTimer)
   }, [showPaymentModal])
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadCustomers() {
+      try {
+        const snapshot = await readOperationalSnapshot()
+        if (snapshot) {
+          const rows = await readOperationalTable<{ id: string; name: string }>('customers', snapshot)
+          const validCustomers = rows.filter((customer) =>
+            customer && typeof customer.name === 'string' && customer.name.trim(),
+          )
+          if (!cancelled) setCustomers(validCustomers.sort((a, b) => a.name.localeCompare(b.name, 'id')))
+          return
+        }
+        if (!cancelled) {
+          setCustomers([])
+          toast.error('Data lokal belum disiapkan. Buka Pengaturan untuk mengambil data awal sebelum bertransaksi.')
+        }
+      } catch (error) {
+        if (!cancelled) toast.error(`Gagal memuat pelanggan lokal: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
+      }
+    }
+    void loadCustomers()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   async function loadProducts(signal?: AbortSignal) {
     if (!initialLoadComplete.current) setLoading(true)
@@ -504,6 +532,7 @@ export default function POS() {
             setPaymentMethod={setPaymentMethod}
             customerName={customerName}
             setCustomerName={setCustomerName}
+            customers={customers}
             getAvailableStock={getAvailableStock}
             updateQuantity={updateQuantity}
             removeItem={removeItem}
@@ -530,6 +559,7 @@ export default function POS() {
             setPaymentMethod={setPaymentMethod}
             customerName={customerName}
             setCustomerName={setCustomerName}
+            customers={customers}
             getAvailableStock={getAvailableStock}
             updateQuantity={updateQuantity}
             removeItem={removeItem}
@@ -1257,6 +1287,7 @@ function CartPanel({
   setPaymentMethod,
   customerName,
   setCustomerName,
+  customers,
   getAvailableStock,
   updateQuantity,
   removeItem,
@@ -1270,6 +1301,7 @@ function CartPanel({
   setPaymentMethod: (method: PaymentMethod) => void
   customerName: string
   setCustomerName: (name: string) => void
+  customers: { id: string; name: string }[]
   getAvailableStock: (product: Product, unit?: UnitType) => number
   updateQuantity: (id: string, unit: UnitType, q: number) => void
   removeItem: (id: string, unit: UnitType) => void
@@ -1277,8 +1309,16 @@ function CartPanel({
   loading: boolean
   checkoutButtonRef: RefObject<HTMLButtonElement | null>
 }) {
+  const [customerNameFocused, setCustomerNameFocused] = useState(false)
+  const [activeCustomerIndex, setActiveCustomerIndex] = useState(-1)
   const [customerNameNeedsAttention, setCustomerNameNeedsAttention] = useState(false)
   const customerNameInputRef = useRef<HTMLInputElement>(null)
+  const customerSuggestions = customers
+    .filter((customer) =>
+      typeof customer.name === 'string' &&
+      customer.name.toLowerCase().includes(customerName.trim().toLowerCase()),
+    )
+    .slice(0, 8)
 
   function showCheckoutNotice(title: string, message: string) {
     toast.custom((toastId) => (
@@ -1428,7 +1468,10 @@ function CartPanel({
                 const nextName = toTitleCase(event.target.value)
                 setCustomerName(nextName)
                 setCustomerNameNeedsAttention(paymentMethod === 'credit' && !nextName.trim())
+                setActiveCustomerIndex(-1)
               }}
+              onFocus={() => setCustomerNameFocused(true)}
+              onBlur={() => window.setTimeout(() => setCustomerNameFocused(false), 150)}
               placeholder={paymentMethod === 'credit' ? 'Nama pelanggan (wajib)' : 'Nama pelanggan (opsional)'}
               aria-label={paymentMethod === 'credit' ? 'Nama pelanggan untuk transaksi kredit' : 'Nama pelanggan'}
               aria-invalid={customerNameNeedsAttention}
@@ -1437,6 +1480,23 @@ function CartPanel({
                   event.preventDefault()
                   checkoutButtonRef.current?.focus()
                 }
+                if (event.key === 'ArrowDown' && customerSuggestions.length > 0) {
+                  event.preventDefault()
+                  setActiveCustomerIndex((current) => (current + 1) % customerSuggestions.length)
+                }
+                if (event.key === 'ArrowUp' && customerSuggestions.length > 0) {
+                  event.preventDefault()
+                  setActiveCustomerIndex((current) => (current <= 0 ? customerSuggestions.length - 1 : current - 1))
+                }
+                if (event.key === 'Enter' && activeCustomerIndex >= 0) {
+                  event.preventDefault()
+                  const customer = customerSuggestions[activeCustomerIndex]
+                  if (customer) {
+                    setCustomerName(customer.name)
+                    setActiveCustomerIndex(-1)
+                    checkoutButtonRef.current?.focus()
+                  }
+                }
               }}
               className={`border-border bg-surface text-ink placeholder:text-muted-foreground focus:border-accent focus:ring-accent/20 ${
                 customerNameNeedsAttention
@@ -1444,6 +1504,27 @@ function CartPanel({
                   : ''
               }`}
             />
+            {customerNameFocused && customerName.trim() && customerSuggestions.length > 0 && (
+              <div className="absolute inset-x-0 bottom-full z-20 mb-1 max-h-40 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg">
+                {customerSuggestions.map((customer, index) => (
+                  <button
+                    key={customer.id}
+                    type="button"
+                    className={`block w-full rounded-lg px-3 py-2 text-left text-sm text-ink transition-colors ${
+                      activeCustomerIndex === index ? 'bg-muted' : 'hover:bg-muted/60'
+                    }`}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      setCustomerName(customer.name)
+                      setCustomerNameFocused(false)
+                      checkoutButtonRef.current?.focus()
+                    }}
+                  >
+                    {customer.name}
+                  </button>
+                ))}
+              </div>
+            )}
         </div>
 
         <Button

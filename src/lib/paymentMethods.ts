@@ -4,7 +4,7 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cash: 'Tunai',
   credit: 'Kredit',
   transfer: 'Transfer',
-  qris: 'DEBIT',
+  qris: 'QR',
 }
 
 export function getPaymentMethodLabel(method: string): string {

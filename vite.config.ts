@@ -15,10 +15,8 @@ function githubPagesFallback() {
   }
 }
 
-const isTauriBuild = process.env.VITE_TAURI_BUILD === 'true'
-
 export default defineConfig({
-  base: isTauriBuild ? './' : process.env.GITHUB_ACTIONS ? '/tokobahan/' : '/',
+  base: process.env.GITHUB_ACTIONS ? '/tokobahan/' : '/',
   plugins: [react(), tailwindcss(), githubPagesFallback()],
   resolve: {
     alias: {

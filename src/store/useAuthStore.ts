@@ -102,15 +102,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     authInitializationPromise = (async () => {
       try {
-        const cached = readValidCachedAuth()
-        if (cached?.user) {
-          const cachedProfile = readOfflineCache<Profile>(profileCacheKey(cached.user.id))
-          if (cachedProfile?.role === 'admin') {
-            set({ user: cached.user, profile: cachedProfile, loading: false })
-          }
-        }
-
         const { data: { session } } = await withTimeout(supabase.auth.getSession(), SESSION_INIT_TIMEOUT_MS)
+        const cached = readValidCachedAuth()
         if (session?.user && navigator.onLine) {
           cacheAuth(session.user, session.expires_at)
           set({ user: session.user, profile: await loadProfile(session.user), loading: false })

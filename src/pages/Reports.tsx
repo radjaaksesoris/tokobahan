@@ -47,7 +47,6 @@ export default function Reports() {
   })
   const [summary, setSummary] = useState({
     total_revenue: 0,
-    total_sales: 0,
     total_credit: 0,
     total_cost: 0,
     total_profit: 0,
@@ -131,11 +130,10 @@ export default function Reports() {
   }
 
   const totalRevenue = Number(summary.total_revenue)
-  const totalSales = Number(summary.total_sales)
   const totalCost = Number(summary.total_cost)
   const totalProfit = Number(summary.total_profit)
   const zakatAmount = Math.max(0, totalProfit) * 0.025
-  const margin = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0
+  const margin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0
   const totalVendorPayments = vendorPayments.reduce((sum, payment) => sum + Number(payment.total_amount), 0)
   const netCash = totalRevenue - totalVendorPayments
 
@@ -278,12 +276,11 @@ export default function Reports() {
         <CardContent className="flex flex-row items-center justify-between gap-3 p-3 sm:p-5">
           <div className="max-w-xl">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/85 sm:text-xs sm:tracking-[0.16em]">Kesimpulan periode ini</p>
-            <h3 className="mt-1 text-lg font-bold tracking-tight sm:mt-2 sm:text-2xl">Laba penjualan {formatCurrency(totalProfit)}</h3>
-            <p className="mt-1 text-xs text-white/80 sm:text-sm">Setelah HPP, sebelum biaya operasional.</p>
+            <h3 className="mt-1 text-lg font-bold tracking-tight sm:mt-2 sm:text-2xl">Laba bersih {formatCurrency(totalProfit)}</h3>
           </div>
           <div className="shrink-0 rounded-xl bg-white/10 px-2.5 py-2 sm:min-w-44 sm:rounded-2xl sm:px-4 sm:py-3">
             <div className="flex items-center gap-1.5 text-xs text-white/75 sm:gap-2 sm:text-sm">
-              <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Margin terhadap penjualan
+              <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Margin laba
             </div>
             <p className="mt-0.5 text-xl font-bold tabular-nums sm:mt-1 sm:text-3xl">{margin.toFixed(1)}%</p>
             <p className="mt-0.5 text-[10px] text-white/80 sm:mt-1 sm:text-xs">{formatNumber(summary.transaction_count)} transaksi</p>
@@ -298,7 +295,7 @@ export default function Reports() {
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {[
-            { label: 'Uang masuk dari penjualan', value: totalRevenue, note: 'Penerimaan kas dan pelunasan piutang, setelah refund', icon: DollarSign, tone: 'border-primary/20 bg-primary/5 text-primary' },
+            { label: 'Uang masuk dari penjualan', value: totalRevenue, note: 'Total penjualan pada periode ini', icon: DollarSign, tone: 'border-primary/20 bg-primary/5 text-primary' },
             { label: 'Bayar vendor', value: totalVendorPayments, note: 'Uang yang dibayarkan ke vendor', icon: WalletCards, tone: 'border-orange-200 bg-orange-50 text-orange-700' },
             { label: 'Kas bersih', value: netCash, note: 'Uang masuk dikurangi bayar vendor', icon: WalletCards, tone: netCash >= 0 ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700' },
           ].map((item) => (
@@ -328,7 +325,7 @@ export default function Reports() {
             { key: 'cash', label: 'Tunai', tone: 'border-emerald-200 bg-emerald-50' },
             { key: 'credit', label: 'Kredit', tone: 'border-amber-200 bg-amber-50' },
             { key: 'transfer', label: 'Transfer', tone: 'border-sky-200 bg-sky-50' },
-            { key: 'qris', label: 'DEBIT', tone: 'border-violet-200 bg-violet-50' },
+            { key: 'qris', label: 'QR', tone: 'border-violet-200 bg-violet-50' },
           ] as const).map((method) => (
             <Card key={method.key} className={`border ${method.tone}`}>
               <CardContent className="p-3 sm:p-4">
