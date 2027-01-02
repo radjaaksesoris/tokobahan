@@ -15,10 +15,13 @@ const APP_SHELL = [
   `${BASE_PATH}tab-background.webp`,
   `${BASE_PATH}tab-background.jpg`,
 ]
+const PRECACHE_ASSETS = []
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()),
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll([...APP_SHELL, ...PRECACHE_ASSETS]))
+      .then(() => self.skipWaiting()),
   )
 })
 
@@ -109,7 +112,7 @@ self.addEventListener('fetch', (event) => {
   if (isVersionedAsset) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(event.request)
+        const cached = await caches.match(event.request)
         const network = fetch(event.request)
           .then((response) => {
             if (response.ok) {
