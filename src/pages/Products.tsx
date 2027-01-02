@@ -1079,7 +1079,7 @@ export default function Products() {
         <div className="overflow-hidden rounded-xl border border-stone-200 bg-surface shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] table-fixed text-xs lg:min-w-[800px] lg:text-sm">
-              <thead className="border-b border-b border-border bg-muted text-center text-[11px] font-semibold uppercase tracking-wide text-ink">
+              <thead className="border-b border-b border-border bg-accent text-center text-[11px] font-semibold uppercase tracking-wide text-ink">
                 <tr>
                   <th className="w-[8%] px-0.5 py-1.5 font-semibold lg:w-[5%] lg:px-2">No.</th>
                   <th className="w-[24%] px-0.5 py-1.5 font-semibold lg:w-[23%] lg:px-2">Produk</th>
@@ -1305,7 +1305,7 @@ export default function Products() {
                     </div>
                     <div className="hidden sm:block">
                       <table className="w-full table-fixed text-xs">
-                        <thead className="bg-muted text-center text-[10px] font-semibold uppercase tracking-wide text-ink">
+                        <thead className="bg-accent text-center text-[10px] font-semibold uppercase tracking-wide text-ink">
                           <tr>
                             <th className="w-[9%] px-1 py-1 font-semibold">No.</th>
                             <th className="w-[19%] px-1 py-1 font-semibold">Satuan</th>
