@@ -414,15 +414,15 @@ describe('offline checkout', () => {
     })
   })
 
-  it('rejects stale catalog prices and conversions without changing stock', async () => {
-    await expect(saveOfflineCheckout({
+  it('accepts custom prices above catalog price and rejects stale conversions', async () => {
+    await saveOfflineCheckout({
       invoiceNo: 'OFF-STALE-PRICE',
       items: [{ ...item, unit_price: 11, line_total: 33 }],
       paymentMethod: 'cash',
       customerName: null,
       amountPaid: 33,
       cashierId: 'admin-1',
-    })).rejects.toThrow('melebihi harga katalog')
+    })
 
     await expect(saveOfflineCheckout({
       invoiceNo: 'OFF-STALE-CONVERSION',
@@ -435,9 +435,10 @@ describe('offline checkout', () => {
 
     await expect(readOperationalSnapshot()).resolves.toMatchObject({
       tables: {
-        products: [{ stock: 10 }],
-        product_stock_batches: [{ quantity_remaining: 2 }, { quantity_remaining: 8 }],
-        sales: [],
+        products: [{ stock: 7 }],
+        product_stock_batches: [{ quantity_remaining: 0 }, { quantity_remaining: 7 }],
+        sales: [{ total_amount: 33, amount_paid: 33 }],
+        sale_items: [{ unit_price: 11, line_total: 33 }],
       },
     })
   })

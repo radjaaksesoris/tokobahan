@@ -101,9 +101,6 @@ export async function saveOfflineCheckout(input: OfflineCheckoutInput) {
       if (item.conversion !== configuredConversion) {
         throw new Error(`Konversi satuan ${product.name} berubah, muat ulang katalog`)
       }
-      if (item.unit_price > configuredUnitPrice) {
-        throw new Error(`Harga jual ${product.name} melebihi harga katalog`)
-      }
       const stockQuantity = getStockUnitsFromConversion(
         product,
         configuredConversion,
