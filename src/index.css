@@ -901,6 +901,19 @@ html::-webkit-scrollbar {
   white-space: nowrap;
 }
 
+.receipt-preview-frame .receipt-type-label,
+.receipt-type-label {
+  align-self: center;
+  margin-top: 6px;
+  color: #202a2e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .receipt-preview-frame .receipt-rule {
   margin: 9px 0;
   border-top: 1px dashed #c9c5bc;
@@ -1336,6 +1349,18 @@ html::-webkit-scrollbar {
     white-space: nowrap;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  .receipt-type-label {
+    align-self: center;
+    margin-top: 6px;
+    color: #000 !important;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
   }
 
   .receipt-rule {

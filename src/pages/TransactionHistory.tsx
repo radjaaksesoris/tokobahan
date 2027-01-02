@@ -1272,7 +1272,6 @@ function HistoryReceiptDocument({ receipt }: { receipt: ReprintData }) {
             <span className="receipt-brand-address">Telp. 085169703315</span>
           </div>
         </div>
-        <span className="receipt-title">Struk Penjualan</span>
       </header>
       <div className="receipt-rule" />
       <div className="receipt-meta">

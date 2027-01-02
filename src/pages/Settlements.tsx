@@ -955,10 +955,10 @@ function SettlementReceiptPreview({
               <strong>RADJA AKSESORIS</strong>
               <span>Konveksi</span>
               <span className="receipt-brand-address">Jl. Cibolerang Barat No. 114</span>
-              <span className="receipt-brand-address">Telp. 085169703315</span>
+            <span className="receipt-brand-address">Telp. 085169703315</span>
             </div>
           </div>
-          <span className="receipt-title">
+          <span className="receipt-type-label">
             {receipt.paymentType === 'settlement' ? 'Struk Pembayaran Hutang' : 'Struk Transaksi Kredit'}
           </span>
         </header>
