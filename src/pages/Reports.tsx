@@ -328,7 +328,7 @@ export default function Reports() {
             { key: 'cash', label: 'Tunai', tone: 'border-emerald-200 bg-emerald-50' },
             { key: 'credit', label: 'Kredit', tone: 'border-amber-200 bg-amber-50' },
             { key: 'transfer', label: 'Transfer', tone: 'border-sky-200 bg-sky-50' },
-            { key: 'qris', label: 'QR', tone: 'border-violet-200 bg-violet-50' },
+            { key: 'qris', label: 'DEBIT', tone: 'border-violet-200 bg-violet-50' },
           ] as const).map((method) => (
             <Card key={method.key} className={`border ${method.tone}`}>
               <CardContent className="p-3 sm:p-4">
