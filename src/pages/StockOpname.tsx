@@ -177,7 +177,7 @@ export default function StockOpname({ embedded = false }: { embedded?: boolean }
         <PageHeader title="Stok Opname" subtitle="Sesuaikan stok sistem berdasarkan hasil penghitungan fisik." className="border-b border-ink/10" />
       )}
       <div className="relative">
-        <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${embedded ? 'text-muted-foreground' : 'text-white/85'}`} aria-hidden="true" />
+        <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${embedded ? 'text-muted-foreground' : 'text-muted-foreground'}`} aria-hidden="true" />
         <Input
           type="search"
           value={searchQuery}
@@ -189,7 +189,7 @@ export default function StockOpname({ embedded = false }: { embedded?: boolean }
           aria-label="Cari produk untuk stok opname"
           className={embedded
             ? 'border-border bg-surface pl-9 text-ink placeholder:text-muted-foreground'
-            : 'border-ink bg-ink pl-9 text-white placeholder:text-white/70 focus:border-accent focus:ring-accent/30'}
+            : 'border-ink/15 bg-white pl-9 text-ink shadow-sm placeholder:text-muted-foreground focus:border-accent focus:ring-accent/30'}
         />
       </div>
       {loading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><span>Memuat produk</span><LoadingDots /></p> : (

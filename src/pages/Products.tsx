@@ -944,7 +944,7 @@ export default function Products() {
           </div>
           <Button
             variant="outline"
-            className="h-11 shrink-0 whitespace-nowrap border-accent bg-accent px-3 text-ink hover:border-accent/90 hover:bg-accent/90 hover:text-ink focus-visible:bg-accent focus-visible:text-ink focus-visible:ring-accent focus-visible:ring-offset-ink lg:border-white/25 lg:bg-white lg:hover:border-accent lg:hover:bg-accent"
+            className="h-11 shrink-0 whitespace-nowrap border-ink/15 bg-white px-3 text-ink shadow-sm hover:border-ink/25 hover:bg-white/85"
             onPointerEnter={() => preloadPageChunk('/products/history')}
             onFocus={() => preloadPageChunk('/products/history')}
             onClick={() => navigate('/products/history')}
@@ -952,7 +952,7 @@ export default function Products() {
             <History className="h-4 w-4" />
             Riwayat Input
           </Button>
-          <Button className="relative z-10 hidden h-11 w-full shrink-0 justify-center bg-accent text-ink shadow-[0_6px_16px_rgba(228,168,83,0.22)] hover:bg-accent/90 lg:inline-flex lg:w-auto" onClick={openCreate}>
+          <Button className="relative z-10 hidden h-11 w-full shrink-0 justify-center shadow-sm lg:inline-flex lg:w-auto" onClick={openCreate}>
             <Plus className="h-4 w-4" />
             Tambah
           </Button>

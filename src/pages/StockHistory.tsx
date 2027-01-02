@@ -260,7 +260,7 @@ export default function StockHistory() {
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            className="border-white/25 bg-white text-ink hover:border-accent hover:bg-accent hover:text-ink focus-visible:bg-accent focus-visible:text-ink focus-visible:ring-accent focus-visible:ring-offset-ink"
+            className="border-ink/15 bg-white text-ink shadow-sm hover:border-ink/25 hover:bg-white/85"
             onClick={() => navigate('/products')}
           >
             Produk

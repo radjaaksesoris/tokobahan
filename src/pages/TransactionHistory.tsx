@@ -722,7 +722,7 @@ export default function TransactionHistory() {
         title="Riwayat Transaksi"
         subtitle={cachedAt
           ? `Data lokal · Diperbarui ${format(new Date(cachedAt), 'dd MMM yyyy HH:mm', { locale: localeId })}`
-          : (<span className="inline-flex items-center gap-2">Data lokal <LoadingDots className="text-accent" dotClassName="h-1.5 w-1.5" /></span>)}
+          : (<span className="inline-flex items-center gap-2">Data lokal <LoadingDots className="text-ink" dotClassName="h-1.5 w-1.5" /></span>)}
         actions={(
         <div className="flex w-full items-center gap-2 sm:gap-3 lg:w-auto">
           <div className="relative min-w-0 flex-1 lg:w-80">
@@ -753,7 +753,7 @@ export default function TransactionHistory() {
               </button>
             )}
           </div>
-          <div className="relative h-10 w-[38%] min-w-[7.5rem] shrink-0 rounded-xl border border-accent bg-accent sm:w-48">
+          <div className="relative h-10 w-[38%] min-w-[7.5rem] shrink-0 rounded-xl border border-ink/15 bg-white shadow-sm sm:w-48">
             <button
               type="button"
               onClick={openDatePicker}
@@ -782,7 +782,7 @@ export default function TransactionHistory() {
           </div>
           {date && (
             <button
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ink/15 bg-white text-muted-foreground shadow-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               onClick={() => {
                 setDate('')
                 setPage(0)

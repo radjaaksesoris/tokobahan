@@ -127,7 +127,7 @@ export default function Reports() {
         title="Laporan laba rugi"
         subtitle={cachedAt && dataSource === 'local'
           ? `Snapshot lokal · dibuat ${format(new Date(cachedAt), 'dd MMM yyyy HH:mm', { locale: localeId })}`
-          : (<span className="inline-flex items-center gap-2">Laporan <LoadingDots className="text-accent" dotClassName="h-1.5 w-1.5" /></span>)}
+          : (<span className="inline-flex items-center gap-2">Laporan <LoadingDots className="text-ink" dotClassName="h-1.5 w-1.5" /></span>)}
         actions={(
         <div className="flex gap-1 rounded-xl border border-border bg-surface p-1">
           {periods.map((p) => (
@@ -140,7 +140,7 @@ export default function Reports() {
                 setPeriod(p.key)
                 setSelectedDate('')
               }}
-              className={`rounded-lg px-3 ${period === p.key ? 'bg-ink text-white hover:bg-ink hover:text-white' : 'text-muted-foreground'}`}
+              className={`rounded-lg px-3 ${period === p.key ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'text-muted-foreground hover:text-ink'}`}
             >
               {p.label}
             </Button>
