@@ -8,6 +8,13 @@ import { applyReceiptPaperSize } from '@/lib/receiptPaperSize'
 applyReceiptPaperSize()
 clearStaleBuildRecoveryParam()
 
+// Muat logo struk lebih awal agar selalu siap saat mencetak, termasuk
+// logo versi cetak yang disembunyikan di layar.
+for (const logoFile of ['logo-radja-print.png', 'logo-radja.png']) {
+  const logo = new Image()
+  logo.src = `${import.meta.env.BASE_URL}${logoFile}`
+}
+
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault()
   void recoverFromStaleBuild()

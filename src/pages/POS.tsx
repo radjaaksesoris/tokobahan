@@ -912,18 +912,25 @@ function ReceiptPreview({
   useEffect(() => {
     if (!autoPrint || autoPrintStartedRef.current) return
     autoPrintStartedRef.current = true
-    try {
-      invokeReceiptPrint(document.getElementById('receipt-print-root'))
-      onPrinted()
-    } catch (error) {
-      toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
-      setAutoPrintFailed(true)
+    let cancelled = false
+    void (async () => {
+      try {
+        await invokeReceiptPrint(document.getElementById('receipt-print-root'))
+        if (!cancelled) onPrinted()
+      } catch (error) {
+        if (cancelled) return
+        toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
+        setAutoPrintFailed(true)
+      }
+    })()
+    return () => {
+      cancelled = true
     }
   }, [autoPrint, onClose])
 
   async function printReceipt() {
     try {
-      invokeReceiptPrint(document.getElementById('receipt-print-root'))
+      await invokeReceiptPrint(document.getElementById('receipt-print-root'))
       onPrinted()
     } catch (error) {
       toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
@@ -977,11 +984,13 @@ function ReceiptDocument({ receipt }: { receipt: ReceiptData }) {
     <article className="receipt-document">
       <header className="receipt-header">
         <div className="receipt-brand">
-          <img className="receipt-logo-screen" src={`${import.meta.env.BASE_URL}logo-radja.png`} alt="Logo RAJA Aksesoris" />
-          <img className="receipt-logo-print" src={`${import.meta.env.BASE_URL}logo-radja-print.png`} alt="Logo RAJA Aksesoris" />
+          <img className="receipt-logo-screen" src={`${import.meta.env.BASE_URL}logo-radja.png`} alt="Logo RADJA Aksesoris" />
+          <img className="receipt-logo-print" src={`${import.meta.env.BASE_URL}logo-radja-print.png`} alt="Logo RADJA Aksesoris" />
           <div className="receipt-brand-copy">
-            <strong>RAJA AKSESORIS</strong>
+            <strong>RADJA AKSESORIS</strong>
             <span>Konveksi</span>
+            <span className="receipt-brand-address">Jl. Cibolerang Barat No. 114</span>
+            <span className="receipt-brand-address">Telp. 085169703315</span>
           </div>
         </div>
         <span className="receipt-title">Struk Penjualan</span>

@@ -874,6 +874,17 @@ html::-webkit-scrollbar {
   text-transform: uppercase;
 }
 
+.receipt-preview-frame .receipt-brand-copy .receipt-brand-address,
+.receipt-brand-copy .receipt-brand-address {
+  margin-top: 2px;
+  color: #202a2e;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
 .receipt-preview-frame .receipt-title,
 .receipt-title {
   align-self: center;
@@ -1300,6 +1311,15 @@ html::-webkit-scrollbar {
     text-transform: uppercase;
   }
 
+  .receipt-brand-copy .receipt-brand-address {
+    margin-top: 2px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
   .receipt-title {
     align-self: center;
     margin-top: 10px;
@@ -1556,6 +1576,10 @@ html[data-receipt-paper-size='80'] .receipt-brand-copy span {
   font-size: 10px;
 }
 
+html[data-receipt-paper-size='80'] .receipt-brand-copy .receipt-brand-address {
+  font-size: 11px;
+}
+
 html[data-receipt-paper-size='80'] .receipt-center strong {
   font-size: 17px;
 }
@@ -1702,6 +1726,11 @@ html[data-receipt-paper-size='80'] .receipt-footer {
   html[data-receipt-paper-size='80'] .receipt-brand-copy span {
     font-size: 10px;
     font-weight: 800;
+  }
+
+  html[data-receipt-paper-size='80'] .receipt-brand-copy .receipt-brand-address {
+    font-size: 11px;
+    font-weight: 700;
   }
 
   html[data-receipt-paper-size='80'] .receipt-center strong {

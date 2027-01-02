@@ -194,13 +194,15 @@ export default function TransactionHistory() {
     window.addEventListener('afterprint', cleanup, { once: true })
     const fallbackTimer = window.setTimeout(cleanup, 60000)
     const frame = window.requestAnimationFrame(() => {
-      try {
-        invokeReceiptPrint(document.getElementById('receipt-print-root'))
-      } catch (error) {
-        toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
-        window.clearTimeout(fallbackTimer)
-        cleanup()
-      }
+      void (async () => {
+        try {
+          await invokeReceiptPrint(document.getElementById('receipt-print-root'))
+        } catch (error) {
+          toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak ditemukan'}`)
+          window.clearTimeout(fallbackTimer)
+          cleanup()
+        }
+      })()
     })
     return () => {
       window.cancelAnimationFrame(frame)
@@ -1261,11 +1263,13 @@ function HistoryReceiptDocument({ receipt }: { receipt: ReprintData }) {
     <article className="receipt-document">
       <header className="receipt-header">
         <div className="receipt-brand">
-          <img className="receipt-logo-screen" src={`${import.meta.env.BASE_URL}logo-radja.png`} alt="Logo RAJA Aksesoris" />
-          <img className="receipt-logo-print" src={`${import.meta.env.BASE_URL}logo-radja-print.png`} alt="Logo RAJA Aksesoris" />
+          <img className="receipt-logo-screen" src={`${import.meta.env.BASE_URL}logo-radja.png`} alt="Logo RADJA Aksesoris" />
+          <img className="receipt-logo-print" src={`${import.meta.env.BASE_URL}logo-radja-print.png`} alt="Logo RADJA Aksesoris" />
           <div className="receipt-brand-copy">
-            <strong>RAJA AKSESORIS</strong>
+            <strong>RADJA AKSESORIS</strong>
             <span>Konveksi</span>
+            <span className="receipt-brand-address">Jl. Cibolerang Barat No. 114</span>
+            <span className="receipt-brand-address">Telp. 085169703315</span>
           </div>
         </div>
         <span className="receipt-title">Struk Penjualan</span>
