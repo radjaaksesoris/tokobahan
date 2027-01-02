@@ -1671,7 +1671,7 @@ html[data-receipt-paper-size='80'] .receipt-footer {
     height: 58px;
     flex-basis: 58px;
     border-radius: 12px;
-    filter: invert(1) !important;
+    filter: invert(100%) !important;
   }
 
   html[data-receipt-paper-size='80'] .receipt-brand-copy strong {
