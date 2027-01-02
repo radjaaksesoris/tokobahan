@@ -14,7 +14,6 @@ import { readOperationalSnapshot, updateOperationalSnapshot } from '@/lib/offlin
 import { readOperationalTable } from '@/lib/offlineOperationalRepository'
 import { toast } from 'sonner'
 import { invokeReceiptPrint } from '@/lib/receiptPrint'
-import { useReceiptPaperSize } from '@/lib/receiptPaperSize'
 import { useAuthStore } from '@/store/useAuthStore'
 import { getPaymentMethodLabel } from '@/lib/paymentMethods'
 import { ReceiptPaymentMethod } from '@/components/ReceiptPaymentMethod'
@@ -160,7 +159,6 @@ export default function TransactionHistory() {
   const [returnSaving, setReturnSaving] = useState(false)
   const [cachedAt, setCachedAt] = useState<number | null>(null)
   const [reprint, setReprint] = useState<ReprintData | null>(null)
-  const receiptPaperSize = useReceiptPaperSize()
   const [paymentMethodSaving, setPaymentMethodSaving] = useState(false)
   const [creditCustomerName, setCreditCustomerName] = useState('')
   const [editingSale, setEditingSale] = useState(false)
@@ -174,11 +172,24 @@ export default function TransactionHistory() {
   const loadRequestId = useRef(0)
   const dateInputRef = useRef<HTMLInputElement>(null)
   const returnBackdropPointerDown = useRef(false)
+  const reprintPending = useRef(false)
 
   useEffect(() => {
     const timer = window.setTimeout(loadSales, 250)
     return () => window.clearTimeout(timer)
   }, [date, page, search])
+
+  useEffect(() => {
+    if (!reprint || !reprintPending.current) return
+    reprintPending.current = false
+    try {
+      invokeReceiptPrint(document.getElementById('receipt-print-root'))
+    } catch (error) {
+      toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
+    } finally {
+      setReprint(null)
+    }
+  }, [reprint])
 
   async function loadSales() {
     const requestId = ++loadRequestId.current
@@ -475,16 +486,8 @@ export default function TransactionHistory() {
         }))
         .filter((item) => item.quantity > 0),
     }
+    reprintPending.current = true
     setReprint(receipt)
-  }
-
-  function printReprint() {
-    try {
-      invokeReceiptPrint(document.getElementById('receipt-print-root'))
-      setReprint(null)
-    } catch (error) {
-      toast.error(`Gagal mencetak struk: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
-    }
   }
 
   async function startEditingSale() {
@@ -1226,38 +1229,9 @@ export default function TransactionHistory() {
         </div>
       )}
       {reprint && createPortal(
-        <>
-          <div id="receipt-print-root" aria-hidden="true">
-            <HistoryReceiptDocument receipt={reprint} />
-          </div>
-          <div className="modal-overlay modal-overlay--raised print:hidden">
-            <Card className="w-full max-w-md rounded-t-2xl sm:rounded-2xl">
-              <CardHeader className="flex-row items-start justify-between">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">{`Cetak ulang struk ${receiptPaperSize} mm`}</p>
-                  <CardTitle className="mt-1">{reprint.invoiceNo}</CardTitle>
-                  <p className="mt-1 text-sm text-muted-foreground">{formatCurrency(reprint.total)}</p>
-                </div>
-                <Button type="button" variant="ghost" size="icon" onClick={() => setReprint(null)} aria-label="Tutup pratinjau struk">
-                  <X className="h-5 w-5" />
-                </Button>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="receipt-preview-frame">
-                  <HistoryReceiptDocument receipt={reprint} />
-                </div>
-                <div className="flex gap-2">
-                  <Button type="button" variant="outline" className="flex-1" onClick={() => setReprint(null)}>
-                    Batal
-                  </Button>
-                  <Button type="button" className="flex-1" onClick={printReprint}>
-                    <Printer className="mr-2 h-4 w-4" /> Cetak
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </>,
+        <div id="receipt-print-root" aria-hidden="true">
+          <HistoryReceiptDocument receipt={reprint} />
+        </div>,
         document.body
       )}
     </div>

@@ -67,17 +67,17 @@ describe('receipt paper size', () => {
     vi.restoreAllMocks()
   })
 
-  it('defaults to 58 mm when nothing is stored', () => {
-    expect(getReceiptPaperSize()).toBe('58')
-    expect(DEFAULT_RECEIPT_PAPER_SIZE).toBe('58')
+  it('defaults to 80 mm when nothing is stored', () => {
+    expect(getReceiptPaperSize()).toBe('80')
+    expect(DEFAULT_RECEIPT_PAPER_SIZE).toBe('80')
   })
 
-  it('normalizes unknown values back to the 58 mm default', () => {
+  it('normalizes unknown values back to the 80 mm default', () => {
     expect(normalizeReceiptPaperSize('80')).toBe('80')
     expect(normalizeReceiptPaperSize('58')).toBe('58')
-    expect(normalizeReceiptPaperSize('100')).toBe('58')
-    expect(normalizeReceiptPaperSize(null)).toBe('58')
-    expect(normalizeReceiptPaperSize(undefined)).toBe('58')
+    expect(normalizeReceiptPaperSize('100')).toBe('80')
+    expect(normalizeReceiptPaperSize(null)).toBe('80')
+    expect(normalizeReceiptPaperSize(undefined)).toBe('80')
   })
 
   it('persists the choice, applies it to the document, and notifies listeners', () => {

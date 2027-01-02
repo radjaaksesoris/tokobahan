@@ -1472,7 +1472,7 @@ export default function Settings() {
                         : 'border-border bg-surface hover:border-primary/40 hover:bg-primary/5'
                     }`}
                   >
-                    {option.id === '58' && (
+                    {option.id === '80' && (
                       <span className="absolute right-3 top-3 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
                         Default
                       </span>

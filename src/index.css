@@ -1450,6 +1450,15 @@ html::-webkit-scrollbar {
   .receipt-payment-icon {
     width: 20px;
     height: 20px;
+    color: #fff !important;
+    stroke: #fff !important;
+    stroke-width: 3 !important;
+    text-shadow: none !important;
+  }
+
+  .receipt-payment-icon * {
+    stroke: #fff !important;
+    text-shadow: none !important;
   }
 
   .receipt-payment-code {
@@ -1774,6 +1783,7 @@ html[data-receipt-paper-size='80'] .receipt-footer {
   html[data-receipt-paper-size='80'] .receipt-payment-icon {
     width: 23px;
     height: 23px;
+    stroke-width: 3 !important;
   }
 
   html[data-receipt-paper-size='80'] .receipt-payment-code {

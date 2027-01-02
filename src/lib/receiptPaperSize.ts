@@ -16,20 +16,20 @@ export const RECEIPT_PAPER_SIZES: Array<{
     id: '58',
     label: '58 mm',
     widthMm: 58,
-    description: 'Printer thermal kecil. Default — tetap dipakai sampai Anda menggantinya di perangkat ini.',
+    description: 'Printer thermal kecil. Gunakan pada perangkat yang memakai kertas 58 mm.',
   },
   {
     id: '80',
     label: '80 mm',
     widthMm: 80,
-    description: 'Printer thermal besar. Struk lebih lega dan nominal lebih mudah dibaca.',
+    description: 'Default untuk printer thermal besar. Struk lebih lega dan nominal lebih mudah dibaca.',
   },
 ]
 
-export const DEFAULT_RECEIPT_PAPER_SIZE: ReceiptPaperSize = '58'
+export const DEFAULT_RECEIPT_PAPER_SIZE: ReceiptPaperSize = '80'
 
 export function normalizeReceiptPaperSize(value: string | null | undefined): ReceiptPaperSize {
-  return value === '80' ? '80' : DEFAULT_RECEIPT_PAPER_SIZE
+  return value === '58' || value === '80' ? value : DEFAULT_RECEIPT_PAPER_SIZE
 }
 
 export function getReceiptPaperSize(): ReceiptPaperSize {
