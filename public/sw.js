@@ -1,5 +1,5 @@
 // Keep the previous cache briefly so open tabs can finish loading their chunks.
-const CACHE_NAME = 'konveksipos-v23'
+const CACHE_NAME = 'konveksipos-v24'
 const BASE_PATH = new URL('./', self.registration.scope).pathname
 const APP_SHELL = [
   BASE_PATH,
@@ -9,6 +9,7 @@ const APP_SHELL = [
   `${BASE_PATH}icon-192.png`,
   `${BASE_PATH}icon-96.png`,
   `${BASE_PATH}icon-512.png`,
+  `${BASE_PATH}logo-radja-print.png`,
   `${BASE_PATH}login-background.webp`,
   `${BASE_PATH}login-background.jpg`,
   `${BASE_PATH}tab-background.webp`,

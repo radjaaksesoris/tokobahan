@@ -977,7 +977,8 @@ function ReceiptDocument({ receipt }: { receipt: ReceiptData }) {
     <article className="receipt-document">
       <header className="receipt-header">
         <div className="receipt-brand">
-          <img src={`${import.meta.env.BASE_URL}logo-radja.png`} alt="Logo RAJA Aksesoris" />
+          <img className="receipt-logo-screen" src={`${import.meta.env.BASE_URL}logo-radja.png`} alt="Logo RAJA Aksesoris" />
+          <img className="receipt-logo-print" src={`${import.meta.env.BASE_URL}logo-radja-print.png`} alt="Logo RAJA Aksesoris" />
           <div className="receipt-brand-copy">
             <strong>RAJA AKSESORIS</strong>
             <span>Konveksi</span>
