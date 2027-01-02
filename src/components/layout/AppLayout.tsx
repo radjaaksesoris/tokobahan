@@ -16,7 +16,7 @@ import { CurrentDate } from '@/components/layout/CurrentDate'
 import { Button } from '@/components/ui/Button'
 
 const navItems: { to: string; icon: typeof LayoutDashboard; label: string; className: string }[] = [
-  { to: '/pos', icon: ShoppingCart, label: 'Kasir', className: '' },
+  { to: '/pos', icon: ShoppingCart, label: 'Kasir', className: 'hidden lg:flex' },
   { to: '/dashboard', icon: LayoutDashboard, label: 'Transaksi Hari Ini', className: '' },
   { to: '/transactions', icon: History, label: 'Riwayat Transaksi', className: '' },
   { to: '/products', icon: Package, label: 'Produk', className: '' },
