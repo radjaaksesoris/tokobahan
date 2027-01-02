@@ -514,7 +514,7 @@ export default function POS() {
       </Button>
 
       {/* Cart - desktop */}
-      <div ref={keypadPanelRef} className="pos-cart-panel flex w-[38%] max-w-sm min-h-0 flex-col rounded-2xl border border-border bg-surface text-ink shadow-card lg:sticky lg:top-0 lg:h-full">
+      <div ref={keypadPanelRef} className="pos-cart-panel flex w-[38%] max-w-sm min-h-0 flex-col rounded-2xl border border-border bg-surface text-ink shadow-card lg:w-[24rem] lg:max-w-[24rem] lg:shrink-0 lg:sticky lg:top-0 lg:h-full">
         {showKeypadPanel ? (
           <KeypadPanel
             value={search}
@@ -1218,7 +1218,7 @@ const ProductCatalog = memo(function ProductCatalog({
       ) : products.length === 0 ? (
         <p className="py-12 text-center text-muted-foreground">Produk tidak ditemukan</p>
       ) : (
-        <div className="grid grid-cols-1 gap-1 xl:grid-cols-2 xl:gap-1.5">
+        <div className="grid grid-cols-1 gap-1 lg:grid-cols-2 lg:gap-1.5">
           {products.map((product, index) => {
             const availableStock = getAvailableStock(product)
             const zebraRow = Math.floor(index / 2) % 2 === 1
