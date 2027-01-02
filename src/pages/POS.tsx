@@ -1230,7 +1230,6 @@ const ProductCatalog = memo(function ProductCatalog({
         <div className="grid grid-cols-1 gap-1 lg:grid-cols-2 lg:gap-1.5">
           {products.map((product, index) => {
             const availableStock = getAvailableStock(product)
-            const zebraRow = Math.floor(index / 2) % 2 === 1
             return (
               <button
                 key={product.id}
@@ -1238,9 +1237,7 @@ const ProductCatalog = memo(function ProductCatalog({
                 className={`group flex min-h-12 items-center gap-1.5 rounded-xl border p-1.5 text-left transition-all duration-200 lg:min-h-14 lg:gap-2 lg:p-2 ${
                   activeProductIndex === index
                     ? 'border-primary bg-primary/10 ring-2 ring-primary/30 shadow-[0_0_0_1px_rgba(180,83,9,0.18)]'
-                    : zebraRow
-                      ? 'border-border bg-muted/50'
-                      : 'border-border bg-surface'
+                    : 'border-border bg-surface'
                 } ${
                   availableStock <= 0
                     ? 'cursor-not-allowed opacity-60'

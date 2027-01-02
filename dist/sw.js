@@ -1,5 +1,5 @@
 // Keep the previous cache briefly so open tabs can finish loading their chunks.
-const CACHE_NAME = 'konveksipos-v1798887241842'
+const CACHE_NAME = 'konveksipos-v1798887466911'
 const BASE_PATH = new URL('./', self.registration.scope).pathname
 const APP_SHELL = [
   BASE_PATH,
@@ -15,7 +15,7 @@ const APP_SHELL = [
   `${BASE_PATH}tab-background.webp`,
   `${BASE_PATH}tab-background.jpg`,
 ]
-const PRECACHE_ASSETS = ["/assets/Card-m01w7v-M.js","/assets/Dashboard-gpvc9izY.js","/assets/Input-DNRdtxTZ.js","/assets/LoadingDots-BY_vUQEC.js","/assets/Login-DYuf9rWC.js","/assets/NotFound-YnnbTDGB.js","/assets/POS-CRsGS8Hs.js","/assets/PageHeader-CjiXkAvf.js","/assets/Products-D2UumG3S.js","/assets/ReceiptPaymentMethod-D91r4JKi.js","/assets/Reports-DX726NID.js","/assets/Select-BPHaJaS8.js","/assets/Settings-CecLCvxG.js","/assets/Settlements-CV_3Jsux.js","/assets/StockHistory-DquDj_xm.js","/assets/StockOpname-B2bTNH8s.js","/assets/TransactionHistory-Cgoqas_l.js","/assets/core-CxNada4Z.js","/assets/endOfDay-DxaDZVN1.js","/assets/id-Sy_Vi5vj.js","/assets/inactiveProductVisibility-DVcO3y6K.js","/assets/index-81abzmLj.js","/assets/index-B5FAYOKq.js","/assets/index-C0lqz6Qv.css","/assets/index-CDA6Ov_o.js","/assets/index-CNcLiBPS.js","/assets/index-Cxy_3HxQ.js","/assets/offlineInvoice-Bj7_Qr5O.js","/assets/offlineOperationalAnalytics-BoCVQSju.js","/assets/offlineOperationalBootstrap-CcXTebx9.js","/assets/offlineOperationalRepository-Vqu3hhCG.js","/assets/receiptPrint-BLF23YRK.js","/assets/vendor-react-nuIma7SL.js","/assets/vendor-supabase-D_iOwayF.js","/assets/vendor-ui-BkYxv1uo.js","/assets/window-B2CzXt0a.js"]
+const PRECACHE_ASSETS = ["/assets/Card-DaUzL2kw.js","/assets/Dashboard-dHVlVBAv.js","/assets/Input-CJ0EjkUg.js","/assets/LoadingDots-CTD7UIw6.js","/assets/Login-BU6P77PD.js","/assets/NotFound-DX4sKeQ7.js","/assets/POS-DAVnjiBF.js","/assets/PageHeader-N2isMQfv.js","/assets/Products-CtUehWBx.js","/assets/ReceiptPaymentMethod-CtvJo4-Z.js","/assets/Reports-BEtmk7c2.js","/assets/Select-B-d5Faep.js","/assets/Settings-CSi0VUcj.js","/assets/Settlements-Ds56uwAj.js","/assets/StockHistory-B_1jAmkh.js","/assets/StockOpname-DI7THIya.js","/assets/TransactionHistory-_TgobJnx.js","/assets/core-CxNada4Z.js","/assets/endOfDay-DxaDZVN1.js","/assets/id-Sy_Vi5vj.js","/assets/inactiveProductVisibility-DVcO3y6K.js","/assets/index-81abzmLj.js","/assets/index-B5FAYOKq.js","/assets/index-C0lqz6Qv.css","/assets/index-CDA6Ov_o.js","/assets/index-CNcLiBPS.js","/assets/index-Ci1SQSuR.js","/assets/offlineInvoice--NyjHD5S.js","/assets/offlineOperationalAnalytics-B3uM9VHA.js","/assets/offlineOperationalBootstrap-DEw70Uu4.js","/assets/offlineOperationalRepository-0KDBVCC_.js","/assets/receiptPrint-BLF23YRK.js","/assets/vendor-react-nuIma7SL.js","/assets/vendor-supabase-D_iOwayF.js","/assets/vendor-ui-BkYxv1uo.js","/assets/window-B2CzXt0a.js"]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
