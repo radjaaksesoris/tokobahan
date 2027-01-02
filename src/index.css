@@ -1260,6 +1260,7 @@ html::-webkit-scrollbar {
     background: #fff !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+    filter: invert(100%) grayscale(1) contrast(3) !important;
   }
 
   .receipt-brand-copy {
@@ -1680,7 +1681,6 @@ html[data-receipt-paper-size='80'] .receipt-footer {
     height: 58px;
     flex-basis: 58px;
     border-radius: 12px;
-    filter: invert(100%) !important;
   }
 
   html[data-receipt-paper-size='80'] .receipt-brand-copy strong {
