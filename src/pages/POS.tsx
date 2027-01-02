@@ -37,6 +37,8 @@ import { invokeReceiptPrint } from '@/lib/receiptPrint'
 import { useReceiptPaperSize } from '@/lib/receiptPaperSize'
 import { ReceiptPaymentMethod } from '@/components/ReceiptPaymentMethod'
 
+const CUSTOMER_NAME_HISTORY_KEY = 'pos-customer-name-history'
+
 function sortCatalogProducts(products: Product[]) {
   return [...products].sort((a, b) =>
     Number(a.stock <= 0) - Number(b.stock <= 0) ||
@@ -95,7 +97,44 @@ export default function POS() {
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [cashReceived, setCashReceived] = useState('')
   const [customerName, setCustomerName] = useState('')
-  const [customers, setCustomers] = useState<{ id: string; name: string }[]>([])
+  const [customerNameHistory, setCustomerNameHistory] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem(CUSTOMER_NAME_HISTORY_KEY)
+      const parsed: unknown = saved ? JSON.parse(saved) : []
+      return Array.isArray(parsed)
+        ? [...new Set(parsed.filter((name): name is string => typeof name === 'string' && name.trim().length > 0))]
+        : []
+    } catch (error) {
+      console.warn('Gagal memuat riwayat nama pelanggan:', error)
+      return []
+    }
+  })
+  const resetCustomerNameHistory = () => {
+    try {
+      window.localStorage.removeItem(CUSTOMER_NAME_HISTORY_KEY)
+    } catch (error) {
+      toast.error(`Gagal menghapus riwayat nama: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
+      return
+    }
+    setCustomerNameHistory([])
+    setCustomerName('')
+    toast.success('Riwayat nama berhasil direset. Nama baru akan tersimpan saat digunakan dalam transaksi.')
+  }
+  const saveCustomerNameToHistory = (name: string) => {
+    const normalizedName = name.trim()
+    if (!normalizedName) return
+
+    const nextHistory = [
+      normalizedName,
+      ...customerNameHistory.filter((savedName) => savedName.toLocaleLowerCase() !== normalizedName.toLocaleLowerCase()),
+    ]
+    try {
+      window.localStorage.setItem(CUSTOMER_NAME_HISTORY_KEY, JSON.stringify(nextHistory))
+      setCustomerNameHistory(nextHistory)
+    } catch (error) {
+      toast.error(`Transaksi tersimpan, tetapi riwayat nama gagal disimpan: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
+    }
+  }
   const qtyInputRef = useRef<HTMLInputElement>(null)
   const addItemButtonRef = useRef<HTMLButtonElement>(null)
   const paymentInputRef = useRef<HTMLInputElement>(null)
@@ -215,33 +254,6 @@ export default function POS() {
     }, 0)
     return () => window.clearTimeout(focusTimer)
   }, [showPaymentModal])
-
-  useEffect(() => {
-    let cancelled = false
-    async function loadCustomers() {
-      try {
-        const snapshot = await readOperationalSnapshot()
-        if (snapshot) {
-          const rows = await readOperationalTable<{ id: string; name: string }>('customers', snapshot)
-          const validCustomers = rows.filter((customer) =>
-            customer && typeof customer.name === 'string' && customer.name.trim(),
-          )
-          if (!cancelled) setCustomers(validCustomers.sort((a, b) => a.name.localeCompare(b.name, 'id')))
-          return
-        }
-        if (!cancelled) {
-          setCustomers([])
-          toast.error('Data lokal belum disiapkan. Buka Pengaturan untuk mengambil data awal sebelum bertransaksi.')
-        }
-      } catch (error) {
-        if (!cancelled) toast.error(`Gagal memuat pelanggan lokal: ${error instanceof Error ? error.message : 'Kesalahan tidak diketahui'}`)
-      }
-    }
-    void loadCustomers()
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   async function loadProducts(signal?: AbortSignal) {
     if (!initialLoadComplete.current) setLoading(true)
@@ -428,6 +440,7 @@ export default function POS() {
         cashReceived: paymentMethod === 'cash' ? Number(cashReceived) || 0 : null,
         cashierId: profile?.id || null,
       })
+      saveCustomerNameToHistory(customerName)
       toast.success(`Transaksi ${invoiceNo} tersimpan di perangkat`)
       setReceiptAutoPrint(!showReceiptPreview)
       setReceipt(createReceipt(invoiceNo))
@@ -532,7 +545,8 @@ export default function POS() {
             setPaymentMethod={setPaymentMethod}
             customerName={customerName}
             setCustomerName={setCustomerName}
-            customers={customers}
+            customerNameHistory={customerNameHistory}
+            onResetCustomerNameHistory={resetCustomerNameHistory}
             getAvailableStock={getAvailableStock}
             updateQuantity={updateQuantity}
             removeItem={removeItem}
@@ -559,7 +573,8 @@ export default function POS() {
             setPaymentMethod={setPaymentMethod}
             customerName={customerName}
             setCustomerName={setCustomerName}
-            customers={customers}
+            customerNameHistory={customerNameHistory}
+            onResetCustomerNameHistory={resetCustomerNameHistory}
             getAvailableStock={getAvailableStock}
             updateQuantity={updateQuantity}
             removeItem={removeItem}
@@ -1284,7 +1299,8 @@ function CartPanel({
   setPaymentMethod,
   customerName,
   setCustomerName,
-  customers,
+  customerNameHistory,
+  onResetCustomerNameHistory,
   getAvailableStock,
   updateQuantity,
   removeItem,
@@ -1298,7 +1314,8 @@ function CartPanel({
   setPaymentMethod: (method: PaymentMethod) => void
   customerName: string
   setCustomerName: (name: string) => void
-  customers: { id: string; name: string }[]
+  customerNameHistory: string[]
+  onResetCustomerNameHistory: () => void
   getAvailableStock: (product: Product, unit?: UnitType) => number
   updateQuantity: (id: string, unit: UnitType, q: number) => void
   removeItem: (id: string, unit: UnitType) => void
@@ -1310,11 +1327,8 @@ function CartPanel({
   const [activeCustomerIndex, setActiveCustomerIndex] = useState(-1)
   const [customerNameNeedsAttention, setCustomerNameNeedsAttention] = useState(false)
   const customerNameInputRef = useRef<HTMLInputElement>(null)
-  const customerSuggestions = customers
-    .filter((customer) =>
-      typeof customer.name === 'string' &&
-      customer.name.toLowerCase().includes(customerName.trim().toLowerCase()),
-    )
+  const customerSuggestions = customerNameHistory
+    .filter((name) => name.toLowerCase().includes(customerName.trim().toLowerCase()))
     .slice(0, 8)
 
   function showCheckoutNotice(title: string, message: string) {
@@ -1489,7 +1503,7 @@ function CartPanel({
                   event.preventDefault()
                   const customer = customerSuggestions[activeCustomerIndex]
                   if (customer) {
-                    setCustomerName(customer.name)
+                    setCustomerName(customer)
                     setActiveCustomerIndex(-1)
                     checkoutButtonRef.current?.focus()
                   }
@@ -1501,25 +1515,36 @@ function CartPanel({
                   : ''
               }`}
             />
-            {customerNameFocused && customerName.trim() && customerSuggestions.length > 0 && (
-              <div className="absolute inset-x-0 bottom-full z-20 mb-1 max-h-40 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg">
-                {customerSuggestions.map((customer, index) => (
+            {customerNameFocused && customerNameHistory.length > 0 && (
+              <div className="absolute inset-x-0 bottom-full z-20 mb-1 max-h-48 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg">
+                {customerSuggestions.map((name, index) => (
                   <button
-                    key={customer.id}
+                    key={name}
                     type="button"
                     className={`block w-full rounded-lg px-3 py-2 text-left text-sm text-ink transition-colors ${
                       activeCustomerIndex === index ? 'bg-muted' : 'hover:bg-muted/60'
                     }`}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => {
-                      setCustomerName(customer.name)
+                      setCustomerName(name)
                       setCustomerNameFocused(false)
                       checkoutButtonRef.current?.focus()
                     }}
                   >
-                    {customer.name}
+                    {name}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className="mt-1 block w-full rounded-lg border-t border-border px-3 py-2 text-left text-xs font-semibold text-primary hover:bg-muted/60"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    onResetCustomerNameHistory()
+                    customerNameInputRef.current?.focus()
+                  }}
+                >
+                  Reset riwayat nama
+                </button>
               </div>
             )}
         </div>
