@@ -21,16 +21,23 @@ import {
   type PaymentMethodSummaries,
 } from '@/lib/offlineOperationalAnalytics'
 
-type Period = 'today' | 'week' | 'month' | 'year' | 'custom'
+type Period = 'today' | 'week' | 'month' | 'year' | 'custom' | 'customMonth'
 
 interface VendorPaymentRow {
   total_amount: number
   paid_date: string
 }
 
+const MONTH_NAMES = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+]
+
 export default function Reports() {
   const [period, setPeriod] = useState<Period>('today')
   const [selectedDate, setSelectedDate] = useState('')
+  const [selectedMonth, setSelectedMonth] = useState('')
+  const [selectedYear, setSelectedYear] = useState('')
   const [vendorPayments, setVendorPayments] = useState<VendorPaymentRow[]>([])
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodSummaries>({
     cash: { amount: 0, transaction_count: 0 },
@@ -52,13 +59,17 @@ export default function Reports() {
 
   useEffect(() => {
     void load()
-  }, [period, selectedDate])
+  }, [period, selectedDate, selectedMonth, selectedYear])
 
   function getRange() {
     const now = new Date()
     if (period === 'custom' && selectedDate) {
       const selected = new Date(`${selectedDate}T00:00:00`)
       return { start: startOfDay(selected), end: endOfDay(selected) }
+    }
+    if (period === 'customMonth' && selectedMonth && selectedYear) {
+      const monthStart = new Date(Number(selectedYear), Number(selectedMonth) - 1, 1)
+      return { start: startOfMonth(monthStart), end: endOfMonth(monthStart) }
     }
     if (period === 'today') {
       return { start: startOfDay(now), end: endOfDay(now) }
@@ -71,6 +82,18 @@ export default function Reports() {
     }
     return { start: startOfMonth(now), end: endOfMonth(now) }
   }
+
+  const currentYear = new Date().getFullYear()
+  const yearOptions = Array.from({ length: 6 }, (_, i) => currentYear - i)
+  const isCurrentMonth = selectedMonth === String(new Date().getMonth() + 1).padStart(2, '0') && selectedYear === String(currentYear)
+  const activePeriodLabel = period === 'custom'
+    ? (selectedDate ? `Tanggal ${format(new Date(`${selectedDate}T00:00:00`), 'dd MMM yyyy', { locale: localeId })}` : '')
+    : period === 'customMonth'
+      ? (selectedMonth && selectedYear ? `${isCurrentMonth ? 'Bulan Ini' : `Bulan ${MONTH_NAMES[Number(selectedMonth) - 1]} ${selectedYear}`}` : '')
+      : period === 'today' ? 'Hari Ini'
+      : period === 'week' ? '7 Hari Terakhir'
+      : period === 'year' ? `Tahun ${currentYear}`
+      : `Bulan Ini · ${format(new Date(), 'MMMM yyyy', { locale: localeId })}`
 
   async function load() {
     const currentRequest = ++requestId.current
@@ -129,58 +152,125 @@ export default function Reports() {
           ? `Snapshot lokal · dibuat ${format(new Date(cachedAt), 'dd MMM yyyy HH:mm', { locale: localeId })}`
           : (<span className="inline-flex items-center gap-2">Laporan <LoadingDots className="text-ink" dotClassName="h-1.5 w-1.5" /></span>)}
         actions={(
-        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1 min-[420px]:grid-cols-4 lg:flex lg:w-auto">
-          {periods.map((p) => (
-            <Button
-              key={p.key}
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setPeriod(p.key)
-                setSelectedDate('')
-              }}
-              className={`min-w-0 whitespace-nowrap rounded-lg px-2 text-[13px] lg:px-3 lg:text-sm ${period === p.key ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'text-muted-foreground hover:text-ink'}`}
-            >
-              {p.label}
-            </Button>
-          ))}
-          <div className="relative col-span-2 flex h-9 min-w-0 items-center rounded-md border border-border bg-surface min-[420px]:col-span-4 lg:ml-1 lg:w-[7.5rem] lg:shrink-0">
-            <Calendar className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted-foreground" />
-            <span className="pointer-events-none pl-8 pr-7 text-sm text-muted-foreground">
-              {selectedDate ? format(new Date(`${selectedDate}T00:00:00`), 'dd MMM yyyy', { locale: localeId }) : 'Tanggal'}
-            </span>
-            <input
-              type="date"
-              value={selectedDate}
+        <div className="w-full space-y-1 lg:w-auto">
+          <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1 min-[420px]:grid-cols-4 lg:flex lg:w-auto">
+            {periods.map((p) => (
+              <Button
+                key={p.key}
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setPeriod(p.key)
+                  setSelectedDate('')
+                  setSelectedMonth('')
+                  setSelectedYear('')
+                }}
+                className={`min-w-0 whitespace-nowrap rounded-lg px-2 text-[13px] lg:px-3 lg:text-sm ${period === p.key ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'text-muted-foreground hover:text-ink'}`}
+              >
+                {p.label}
+              </Button>
+            ))}
+            <div className="relative col-span-2 flex h-9 min-w-0 items-center rounded-md border border-border bg-surface min-[420px]:col-span-4 lg:ml-1 lg:w-[7.5rem] lg:shrink-0">
+              <Calendar className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted-foreground" />
+              <span className="pointer-events-none pl-8 pr-7 text-sm text-muted-foreground">
+                {selectedDate ? format(new Date(`${selectedDate}T00:00:00`), 'dd MMM yyyy', { locale: localeId }) : 'Tanggal'}
+              </span>
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(event) => {
+                  setSelectedDate(event.target.value)
+                  setSelectedMonth('')
+                  setSelectedYear('')
+                  if (event.target.value) setPeriod('custom')
+                }}
+                aria-label="Pilih tanggal laporan"
+                className="absolute inset-0 h-full w-full cursor-pointer rounded-md border-0 bg-transparent text-transparent opacity-0 outline-none"
+                title="Pilih tanggal laporan"
+              />
+              {selectedDate && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setSelectedDate('')
+                    setPeriod('today')
+                  }}
+                  className="absolute right-1.5 h-6 w-6"
+                  aria-label="Hapus filter tanggal"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-surface p-1">
+            <span className="px-2 text-xs font-semibold text-muted-foreground">Per bulan:</span>
+            <select
+              aria-label="Pilih bulan laporan"
+              value={selectedMonth}
               onChange={(event) => {
-                setSelectedDate(event.target.value)
-                if (event.target.value) setPeriod('custom')
+                const month = event.target.value
+                setSelectedMonth(month)
+                setSelectedDate('')
+                if (month && selectedYear) setPeriod('customMonth')
+                else if (!month) setPeriod('today')
               }}
-              aria-label="Pilih tanggal laporan"
-              className="absolute inset-0 h-full w-full cursor-pointer rounded-md border-0 bg-transparent text-transparent opacity-0 outline-none"
-              title="Pilih tanggal laporan"
-            />
-            {selectedDate && (
+              className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-surface px-2 text-sm text-ink outline-none focus:border-primary sm:flex-none"
+            >
+              <option value="">Pilih bulan</option>
+              {MONTH_NAMES.map((name, i) => (
+                <option key={name} value={String(i + 1).padStart(2, '0')}>{name}</option>
+              ))}
+            </select>
+            <select
+              aria-label="Pilih tahun laporan"
+              value={selectedYear}
+              onChange={(event) => {
+                const year = event.target.value
+                setSelectedYear(year)
+                setSelectedDate('')
+                if (selectedMonth && year) setPeriod('customMonth')
+                else if (!year) setPeriod('today')
+              }}
+              className="h-9 w-24 shrink-0 rounded-lg border border-border bg-surface px-2 text-sm text-ink outline-none focus:border-primary"
+            >
+              <option value="">Tahun</option>
+              {yearOptions.map((y) => (
+                <option key={y} value={String(y)}>{y}</option>
+              ))}
+            </select>
+            {period === 'customMonth' && (
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 onClick={() => {
-                  setSelectedDate('')
+                  setSelectedMonth('')
+                  setSelectedYear('')
                   setPeriod('today')
                 }}
-                className="absolute right-1.5 h-6 w-6"
-                aria-label="Hapus filter tanggal"
+                className="h-9 w-9 shrink-0"
+                aria-label="Hapus filter bulan"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </Button>
+            )}
+            {period === 'customMonth' && selectedMonth && selectedYear && (
+              <span className="px-1 text-xs font-semibold text-primary">
+                {isCurrentMonth ? 'Bulan ini' : `${MONTH_NAMES[Number(selectedMonth) - 1]} ${selectedYear}`}
+              </span>
             )}
           </div>
         </div>
         )}
       />
       {error && <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+      {activePeriodLabel && (
+        <p className="-mt-4 text-sm font-medium text-muted-foreground">Periode aktif: <span className="font-bold text-ink">{activePeriodLabel}</span></p>
+      )}
 
       <Card className="overflow-hidden border-primary/15 bg-primary text-white shadow-popover">
         <CardContent className="flex flex-row items-center justify-between gap-3 p-3 sm:p-5">
